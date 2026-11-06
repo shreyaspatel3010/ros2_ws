@@ -1,0 +1,68 @@
+seed: 42
+device: cuda:0
+num_steps_per_env: 24
+init_at_random_ep_len: true
+max_iterations: 1000
+empirical_normalization: {}
+obs_groups:
+  actor:
+  - policy
+  critic:
+  - critic
+clip_actions: 2.0
+check_for_nan: true
+save_interval: 100
+experiment_name: hruh_auto_d4830de8f0_motion
+run_name: round_1
+logger: tensorboard
+neptune_project: isaaclab
+wandb_project: isaaclab
+resume: false
+load_run: .*
+load_checkpoint: /home/shreyas/ros2_ws/logs/rsl_rl/hruh_auto_aa679e03a6_motion/2026-11-05_20-27-11_round_1/model_6992.pt
+class_name: OnPolicyRunner
+actor:
+  class_name: hruh_lab.estimator:EstimatorActor
+  hidden_dims:
+  - 512
+  - 256
+  - 128
+  activation: elu
+  obs_normalization: true
+  distribution_cfg:
+    class_name: GaussianDistribution
+    init_std: 0.5
+    std_type: scalar
+critic:
+  class_name: MLPModel
+  hidden_dims:
+  - 512
+  - 256
+  - 128
+  activation: elu
+  obs_normalization: true
+  distribution_cfg: null
+algorithm:
+  class_name: hruh_lab.estimator:EstimatorPPO
+  num_learning_epochs: 5
+  num_mini_batches: 4
+  learning_rate: 0.001
+  schedule: adaptive
+  gamma: 0.99
+  lam: 0.95
+  entropy_coef: 0.000313
+  desired_kl: 0.01
+  max_grad_norm: 1.0
+  optimizer: adam
+  value_loss_coef: 1.0
+  use_clipped_value_loss: true
+  clip_param: 0.2
+  normalize_advantage_per_mini_batch: false
+  share_cnn_encoders: false
+  rnd_cfg: null
+  symmetry_cfg:
+    use_data_augmentation: true
+    use_mirror_loss: false
+    data_augmentation_func: hruh_lab.symmetry:compute_symmetric_states
+    mirror_loss_coeff: 0.0
+policy: {}

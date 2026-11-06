@@ -1,0 +1,13 @@
+{
+  "skill": "reach",
+  "simulator": "Gazebo Harmonic",
+  "policy_steps": 1500,
+  "falls": 0,
+  "stale_sensor_steps": 0,
+  "received_commands": 0,
+  "peak_abs_effort": 60.0,
+  "min_pelvis_height": null,
+  "elapsed_sim_s": 30.0,
+  "policy_rate_hz": 50.0,
+  "completed": true
+}

@@ -172,7 +172,7 @@ class Tuner:
         res = {r["scenario"]: r for r in evaluation["results"]}
         mae = lambda n, i: res[n]["velocity_mae_while_alive_vx_vy_wz"][i] if n in res else 0.0  # noqa: E731
         surv = lambda n: res[n]["survival_fraction"] if n in res else 1.0  # noqa: E731
-        lin = max(mae("forward", 0), mae("fast", 0), mae("reverse", 0), mae("sidestep", 1), mae("stop_reverse", 0),
+        lin = max(mae("forward", 0), mae("fast", 0), mae("faster", 0), mae("reverse", 0), mae("sidestep", 1), mae("stop_reverse", 0),
                   mae("sudden_stop", 0), mae("sudden_stop", 1),
                   mae("forward_arms", 0), mae("sidestep_arms", 1))
         turn = max(mae("turn", 2), mae("turn_arms", 2))
@@ -246,7 +246,16 @@ class Tuner:
         if best > 0.02:
             why = f"hand stops {best * 100:.1f} cm from the target (gate 2.5 cm)"
             self.scale_weight("position_precise", 1.3, 10.0, why)
-            self.scale_param("position_precise", "std", 0.85, 0.008, 0.1, why)
+            # tanh(d / std) is flat for d >> std: a std below the remaining error removes the
+            # gradient exactly where the hand stalls (2026-10-05: std 0.008 at a 2.7 cm error, 5
+            # rounds without improvement). Sharpen only while the error is inside the std;
+            # otherwise widen it back to the error scale.
+            std = self.param("position_precise", "std")
+            if std is not None and float(std) < best / 1.5:
+                self.scale_param("position_precise", "std", best / 1.5 / float(std), 0.008, 0.1,
+                                 why + f"; std {float(std) * 100:.1f} cm is narrower than the error, so its reward is flat")
+            else:
+                self.scale_param("position_precise", "std", 0.85, 0.008, 0.1, why)
         else:
             why = f"gets within {best * 100:.1f} cm but success is {evaluation['success_fraction']:.0%}: settle, do not oscillate"
             self.scale_weight("action_rate", 1.5, 0.01, why)

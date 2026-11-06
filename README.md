@@ -1,6 +1,6 @@
 # HRUH — Walking Humanoid Robot (ROS 2 Jazzy + Gazebo Harmonic + MoveIt 2)
 
-**HRUH** is a 1.6 m, ~61 kg humanoid robot. It has two 7-DOF legs with human
+**HRUH** is a 1.6 m, ~74 kg humanoid robot. It has two 7-DOF legs with human
 ranges of motion, a rigid torso, a human-like head with stereo-camera eyes and
 a LiDAR built into the crown, and two 5-DOF arms with four-finger hands and a
 thumb. It walks with a ZMP preview-control gait, plans arm, hand, head and
@@ -176,7 +176,10 @@ What changed:
   leg IK is unchanged.
 - **Pelvis and thigh.** The pelvis is narrower with a raised floor, and the thigh top is
   slimmer.
-- **Masses.** Link masses and centres of mass follow the motors; the robot is now ~66 kg.
+- **Masses.** Leg link masses and centres of mass follow the motors. The right arm had
+  placeholder masses (0.1 kg per link, 2.8 kg in total) while the left arm weighs 10.8 kg, so
+  training balanced an 8 kg-heavier left side. The right arm now uses the left arm's masses
+  and inertias (2026-10-05), and the robot weighs ~74 kg.
 - **Waist.** The torso is rigid: a lumbar block joins the pelvis and chest.
 - **Joint limits** are the measured collision-free ranges (`blender/build_parts.py` HIP,
   `urdf/legs.xacro`), checked by voxel overlap of the real meshes:

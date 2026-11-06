@@ -156,11 +156,11 @@ class HruhRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.commands.base_velocity.debug_vis = False
         self.commands.base_velocity.resampling_time_range = (3.0, 7.0)
         self.commands.base_velocity.rel_standing_envs = 0.1
-        # at least 0.4 m/s in every direction, faster forward: training beyond the speeds used
-        # day to day gives better control at all speeds
-        self.commands.base_velocity.ranges.lin_vel_x = (-0.4, 0.8)
-        self.commands.base_velocity.ranges.lin_vel_y = (-0.4, 0.4)
-        self.commands.base_velocity.ranges.ang_vel_z = (-1.0, 1.0)
+        # brisk human walking (2026-11-06): up to 1.2 m/s forward, 0.6 back, 0.5 sideways,
+        # 1.5 rad/s turning - never limited below 0.4 m/s in any direction
+        self.commands.base_velocity.ranges.lin_vel_x = (-0.6, 1.2)
+        self.commands.base_velocity.ranges.lin_vel_y = (-0.5, 0.5)
+        self.commands.base_velocity.ranges.ang_vel_z = (-1.5, 1.5)
 
         # terminations: torso / pelvis / head touching the ground, or pelvis too low
         # base_link is pelvis + lumbar block + chest (rigid torso, merged by the URDF importer).

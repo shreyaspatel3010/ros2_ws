@@ -159,6 +159,13 @@ makes the legs return to the stand pose when stopped.
 The arms are not policy outputs. The policy **observes** the 10 arm joints, so it learns
 to keep its balance whatever the arms do.
 
+The random poses (`joints.ARM_POSE_RANGES`) never reach into the body. Abduction is at
+least 0.15 rad and inward upper-arm rotation at most 0.15 rad. With the earlier, wider
+ranges, 6% of sampled poses put the forearm or hand into the pelvis, the lumbar block or a
+swinging hip-roll motor. Self-collision is simulated, so these contacts tripped the legs.
+They caused every fall of the redesigned robot in rounds 1–3. A real arm planner (MoveIt
+with the SRDF collision matrix) would not command those poses either.
+
 **Speeds.** Training covers −0.4…0.8 m/s forward/backward, ±0.4 m/s sideways and
 ±1.0 rad/s turning. Forward walking is practised at 0.2–0.8 m/s, so the robot is never
 limited below 0.4 m/s.
@@ -201,10 +208,31 @@ bash src/hruh_isaac/scripts/run.sh train --task Hruh-Lift-Right-v0 \
 
 These tasks use a **fixed pelvis**. Reaching controls the five right-arm joints
 and samples wrist-position targets in a limited workspace. Success means coming
-within 2.5 cm; wrist orientation is unconstrained. Cube lifting controls those
+within 2.5 cm; wrist orientation is unconstrained. Besides the joint states and the target,
+the policy observes `wrist_to_target`: the target minus the wrist position in the pelvis frame,
+computed from the joint angles by forward kinematics (the portable runtime computes it the
+same way). Without it, every policy stalled about 2.7 cm short with a steady 1.9 cm bias:
+it had to learn the arm's forward kinematics inside the network.
+
+**Reach and hold.** A reach episode no longer ends when the hand gets within 2.5 cm.
+Isaac Lab's base reach task ends the episode on success and pays a bonus of 10 × dt = 0.2.
+Ending the episode also forfeited every later per-step reward (about 1.7 discounted), so
+policies learned to hover at ~2.6 cm, just outside the gate. Now the episode runs its full
+6 s. The evaluator counts a success when the wrist comes within 2.5 cm, and reports where the
+hand is at the end (`mean_final_position_error_m`). Lift keeps its success end, as a time-out
+(`time_out=True`), so the learner keeps the value of the rest of the episode. Cube lifting controls those
 five arm joints plus the three thumb joints and four finger-base joints. Finger
 mimic joints follow their parents with independent drives disabled. The 4.5 cm,
 80 g cube has randomized initial position/yaw and mass.
+
+**Arm gravity compensation.** Every arm drive is a PD position servo plus a
+feed-forward torque g(q) that holds the arm against gravity (`hruh_lab/gravity.py`).
+Real humanoid arm controllers work the same way. Training uses it for reach, lift and
+the arm motion while walking. The ROS-side Isaac sim (`isaac/hruh_isaac_sim.py`) uses it
+too (`--no-gravity-comp` turns it off). Without it, the 2.8 kg arm sagged 0.13 rad at the
+shoulder with the training gains, putting the wrist 4.5–6.9 cm below every commanded
+pose. Reach policies stalled at 2.6–2.7 cm (gate 2.5 cm) while trying to learn that
+offset. With it, the arm holds its target to within 0.0005 rad.
 
 Grasp success requires lifting the cube 10 cm while maintaining thumb and finger
 contact for 0.5 seconds, keeping it close to the hand, with speed below 0.3 m/s.
@@ -251,6 +279,22 @@ latency, encoders, force/contact feedback, and a separate deployment review.
 The existing `tasks/imitation/` files are unfinished older scaffolding and are not
 registered training tasks. They do not contain human demonstrations or a pretrained
 human-motion policy. No code here supplies general human-level task competence.
+## Simulation model fixes (2026-11-05)
+
+- **Stale robot model.** Isaac Lab re-converts an edited URDF into a new importer folder
+  (`hruh_isaac_1`, `_2`, …), but every later process loaded the default `hruh_isaac/`, which
+  holds the first conversion. After the arm-mass change, training therefore kept simulating
+  the right arm's old 2.8 kg in every process except the one that converted.
+  `robots.py` now caches each URDF version in its own folder (`usd_<hash>`,
+  `usd_fixed_<hash>`), so `hruh_isaac/` is always current. Measured: both arms load at
+  10.8 kg in fresh processes.
+- **Finger armature.** With the real hand masses, the finger joints diverged at reset
+  (66 rad/s on the first step, NaN by step 8) and crashed lift training. The hand actuators
+  now have `armature=0.001`, the reflected rotor inertia of geared finger servos. Stress test:
+  1024 robots × 4000 random steps, no NaN.
+- **Gravity compensation on arm joints only.** Hand joints get no feed-forward: their
+  g(q) is at most 0.1 N·m.
+
 ## Review fixes (2026-10-03)
 
 Findings from evaluating `balance_v1/model_1499.pt` and the reach task:

@@ -36,6 +36,8 @@ ap.add_argument("--hold-until-stand", metavar="BUNDLE_JSON", default="",
 ap.add_argument("--no-ros", action="store_true", help="no ROS 2 bridge (self-test)")
 ap.add_argument("--steps", type=int, default=0, help="quit after N app updates (0 = run until closed)")
 ap.add_argument("--report", action="store_true", help="print the articulation state when quitting")
+ap.add_argument("--no-gravity-comp", action="store_true",
+                help="arms without the gravity feed-forward torque (training always uses it: hruh_lab/gravity.py)")
 ap.add_argument("--physics", choices=["cpu", "gpu"], default="cpu",
                 help="cpu: PhysX CPU dynamics (one robot, low GPU memory); gpu: PhysX GPU dynamics")
 ap.add_argument("--tilt-deg", type=float, default=0.0, help="spawn tilted (falls over): physics robustness test")
@@ -351,6 +353,32 @@ if not args.no_ros:
 
 # ------------------------------------------------------------------ run
 app_utils.play()
+app.update()
+
+# Arm controller = PD position servo + feed-forward gravity torque g(q), exactly as in training
+# (hruh_lab/gravity.py). Without it the 2.8 kg arm sags ~6 cm (training gains) below every
+# commanded pose, and the reach policies would miss their targets after deployment.
+gravity_sub = None
+if not args.no_gravity_comp:
+    import omni.physics.tensors as tensors  # noqa: E402
+    import omni.physx  # noqa: E402
+    from pxr import UsdUtils  # noqa: E402
+    sim_view = tensors.create_simulation_view("numpy", UsdUtils.StageCache.Get().GetId(stage).ToLongInt())
+    arm_view = sim_view.create_articulation_view(art_path)
+    meta = arm_view.shared_metatype
+    arm_dofs = np.array([i for i, n in enumerate(meta.dof_names) if re.fullmatch(ARM, n)], dtype=np.int64)
+    base_dofs = 0 if meta.fixed_base else 6           # floating base: the 6 root rows come first
+    view_ids = np.arange(arm_view.count, dtype=np.int32)
+
+    def compensate_arm_gravity(_dt):
+        g = np.asarray(arm_view.get_gravity_compensation_forces()).reshape(arm_view.count, -1)
+        forces = np.asarray(arm_view.get_dof_actuation_forces()).reshape(arm_view.count, -1).copy()
+        forces[:, arm_dofs] = g[:, base_dofs + arm_dofs]
+        arm_view.set_dof_actuation_forces(forces, view_ids)
+
+    gravity_sub = omni.physx.get_physx_interface().subscribe_physics_on_step_events(
+        compensate_arm_gravity, pre_step=True, order=0)
+    print(f"[hruh] arm gravity compensation on {len(arm_dofs)} joints", flush=True)
 print("HRUH_ISAAC_READY", flush=True)
 step = 0
 settled = 0
@@ -391,6 +419,8 @@ if args.report:
                      else art.get_world_poses()[0]).reshape(-1, 3)
     q = art.get_dof_positions()
     q = np.asarray(q.numpy() if hasattr(q, "numpy") else q)
+    q = q.reshape(-1)
+    arm = [i for i, n in enumerate(art.dof_names) if re.fullmatch(ARM, n)]
     print(f"HRUH_REPORT dofs={len(art.dof_names)} base_height={float(pos[0, 2]):.3f} "
-          f"max_abs_joint={float(np.max(np.abs(q))):.3f}")
+          f"max_abs_joint={float(np.max(np.abs(q))):.3f} max_abs_arm={float(np.max(np.abs(q[arm]))):.4f}")
 app.close()

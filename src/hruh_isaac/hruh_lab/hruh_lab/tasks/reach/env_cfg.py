@@ -59,11 +59,19 @@ class HruhReachEnvCfg(ReachEnvCfg):
         self.commands.ee_pose.ranges.yaw = (0.0, 0.0)
         self.commands.ee_pose.position_success_threshold = 0.025
         self.commands.ee_pose.orientation_success_threshold = 10.0
+        # PD targets + gravity feed-forward (hruh_lab.gravity): without it the wrist sagged ~6 cm
         self.actions.arm_action = mdp.JointPositionActionCfg(
             asset_name="robot", joint_names=ARM, preserve_order=True, scale=0.7,
+            class_type="hruh_lab.actions:GravityCompensatedJointPositionAction",
             clip={n: JOINT_LIMITS[n] for n in ARM}, use_default_offset=True)
         for term in (self.observations.policy.joint_pos, self.observations.policy.joint_vel):
             term.params = {"asset_cfg": SceneEntityCfg("robot", joint_names=ARM, preserve_order=True)}
+        # Where the hand is relative to the target (pelvis frame, from joint angles by forward
+        # kinematics, as the real robot computes it). Without it the policy had to learn FK
+        # inside the network and every policy stalled ~2.7 cm short (gate 2.5 cm).
+        self.observations.policy.wrist_to_target = ObsTerm(
+            func="hruh_lab.tasks.reach.mdp:wrist_to_target",
+            params={"command_name": "ee_pose", "asset_cfg": SceneEntityCfg("robot", body_names=["right_wrist"])})
         self.rewards.end_effector_position_tracking.params["asset_cfg"].body_names = ["right_wrist"]
         self.rewards.end_effector_position_tracking.weight = -4.0
         self.rewards.position_fine = RewTerm(
@@ -77,6 +85,12 @@ class HruhReachEnvCfg(ReachEnvCfg):
             params={"asset_cfg": SceneEntityCfg("robot", body_names=["right_wrist"]),
                     "command_name": "ee_pose", "std": 0.02})
         self.rewards.end_effector_orientation_tracking = None
+        # Reach and HOLD: no early end on success. Ending the episode at 2.5 cm cost the policy
+        # every later positive reward (~1.7 discounted; the base task's success bonus is only
+        # 10 x dt = 0.2), so every policy learned to hover at ~2.6 cm, just outside the gate.
+        # evaluate_manipulation.py measures success from the wrist error instead.
+        self.terminations.success = None
+        self.rewards.success = None
         self.rewards.joint_vel.params["asset_cfg"].joint_names = ARM
         self.events.reset_robot_joints.params["position_range"] = (0.9, 1.1)
         self.events.hold = EventTerm(
@@ -114,6 +128,7 @@ class HruhLiftEnvCfg(HruhReachEnvCfg):
             term.params = {"asset_cfg": SceneEntityCfg("robot", joint_names=joints, preserve_order=True)}
         self.commands = None
         self.observations.policy.pose_command = None
+        self.observations.policy.wrist_to_target = None      # no reach command; object_state has the hand-to-cube vector
         self.observations.policy.object_state = ObsTerm(func="hruh_lab.tasks.reach.mdp:object_state")
         self.events.hold.params["asset_cfg"].joint_names = [n for n in JOINT_LIMITS if n not in joints]
         self.scene.table = AssetBaseCfg(
@@ -154,6 +169,8 @@ class HruhLiftEnvCfg(HruhReachEnvCfg):
         self.rewards.close_when_near = RewTerm(func="hruh_lab.tasks.reach.mdp:close_when_near", weight=0.5)
         self.rewards.grasp_contact = RewTerm(func="hruh_lab.tasks.reach.mdp:grasp_contact", weight=2.0)
         self.rewards.lift = RewTerm(func="hruh_lab.tasks.reach.mdp:lift_height", weight=5.0)
-        self.terminations.success = DoneTerm(func="hruh_lab.tasks.reach.mdp:SustainedGrasp")
+        # time_out=True: the episode ends on success but the learner keeps the value of the rest of it
+        # (a terminal success would forfeit the per-step lift rewards, as it did for reach)
+        self.terminations.success = DoneTerm(func="hruh_lab.tasks.reach.mdp:SustainedGrasp", time_out=True)
         self.terminations.dropped = DoneTerm(func=mdp.root_height_below_minimum,
             params={"asset_cfg": SceneEntityCfg("object"), "minimum_height": 1.0})

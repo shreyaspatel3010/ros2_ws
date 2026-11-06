@@ -1,0 +1,94 @@
+{
+  "skill": "locomotion",
+  "simulator": "Gazebo Harmonic",
+  "policy_steps": 1500,
+  "falls": 0,
+  "stale_sensor_steps": 0,
+  "received_commands": 0,
+  "peak_abs_effort": 300.0,
+  "min_pelvis_height": 0.8111053176828744,
+  "elapsed_sim_s": 30.0,
+  "movement": "sudden stop",
+  "measured_velocity": {
+    "stand": {
+      "command": [
+        0,
+        0,
+        0
+      ],
+      "mean": [
+        0.011,
+        -0.001,
+        -0.002
+      ],
+      "samples": 150
+    },
+    "forward 0.4 m/s": {
+      "command": [
+        0.4,
+        0,
+        0
+      ],
+      "mean": [
+        0.342,
+        0.004,
+        -0.01
+      ],
+      "samples": 200
+    },
+    "sudden stop": {
+      "command": [
+        0,
+        0,
+        0
+      ],
+      "mean": [
+        0.016,
+        0.028,
+        0.044
+      ],
+      "samples": 600
+    },
+    "side-step 0.3 m/s": {
+      "command": [
+        0,
+        0.3,
+        0
+      ],
+      "mean": [
+        0.024,
+        0.283,
+        0.096
+      ],
+      "samples": 200
+    },
+    "turn 0.8 rad/s": {
+      "command": [
+        0,
+        0,
+        0.8
+      ],
+      "mean": [
+        0.017,
+        -0.054,
+        0.716
+      ],
+      "samples": 200
+    },
+    "backward 0.3 m/s": {
+      "command": [
+        -0.3,
+        0,
+        0
+      ],
+      "mean": [
+        -0.336,
+        -0.028,
+        0.014
+      ],
+      "samples": 150
+    }
+  },
+  "policy_rate_hz": 50.0,
+  "completed": true
+}

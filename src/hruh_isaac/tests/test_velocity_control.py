@@ -19,7 +19,7 @@ class VelocityGuardTest(unittest.TestCase):
         self.assertEqual(self.guard.step(0.02), (0.016, -0.016, 0.03))
         for _ in range(100):
             self.guard.step(0.02)
-        self.assertEqual(self.guard.step(0.02), (0.8, -0.4, 1.0))
+        self.assertEqual(self.guard.step(0.02), (1.2, -0.5, 1.5))
         self.now += 0.36
         self.assertEqual(self.guard.step(0.02), (0, 0, 0))
 

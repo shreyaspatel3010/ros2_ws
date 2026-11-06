@@ -23,6 +23,18 @@ JOINT_LIMITS = {
 }
 
 
+def _usd_dir(fix_base: bool) -> str:
+    """USD cache folder of this exact URDF. Isaac Lab re-converts an edited URDF into a *new*
+    importer folder (hruh_isaac_1, _2, ...), but every later process loads the default
+    hruh_isaac/ - the first conversion. Until 2026-11-05 that meant training ran on the right
+    arm's old 2.8 kg masses after the URDF said 10.8 kg. One folder per URDF content keeps
+    hruh_isaac/ current."""
+    import hashlib
+    with open(HRUH_URDF, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()[:12]
+    return os.path.join(os.path.dirname(HRUH_URDF), f"{'usd_fixed' if fix_base else 'usd'}_{digest}")
+
+
 def _spawn(fix_base: bool) -> sim_utils.UrdfFileCfg:
     return sim_utils.UrdfFileCfg(
         asset_path=HRUH_URDF,
@@ -33,7 +45,7 @@ def _spawn(fix_base: bool) -> sim_utils.UrdfFileCfg:
         # (the joint limits already keep each hip mechanism clear of itself)
         self_collision=True,
         collision_type="Convex Hull",
-        usd_dir=os.path.join(os.path.dirname(HRUH_URDF), "usd_fixed" if fix_base else "usd"),
+        usd_dir=_usd_dir(fix_base),
         activate_contact_sensors=True,
         joint_drive=sim_utils.UrdfConverterCfg.JointDriveCfg(
             gains=sim_utils.UrdfConverterCfg.JointDriveCfg.PDGainsCfg(stiffness=0.0, damping=0.0)),
@@ -77,6 +89,9 @@ ACTUATORS = {
     "hands": ImplicitActuatorCfg(
         joint_names_expr=[".*_thomb.*", ".*finger.*"], effort_limit_sim=10.0, velocity_limit_sim=6.0,
         stiffness=5.0, damping=0.2,
+        # reflected rotor inertia of geared finger servos. Without it the 0.1-0.2 kg finger
+        # segments on the 10.8 kg arm diverged at reset (66 rad/s on step 0, NaN by step 8).
+        armature=0.001,
     ),
 }
 

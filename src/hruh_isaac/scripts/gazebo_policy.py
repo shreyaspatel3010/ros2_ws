@@ -26,6 +26,49 @@ TARGET_BOX = [[0.22, 0.34], [-0.36, -0.22], [0.16, 0.32]]
 sys.path.insert(0, str(ROOT / "src/hruh_isaac/hruh_lab"))
 
 
+class ArmGravity:
+    """Feed-forward torque g(q) for the arm joints, as in training (hruh_lab/gravity.py) and the
+    Isaac sim: Gazebo is driven by raw efforts, so without it the arms sag ~0.13 rad."""
+
+    def __init__(self, urdf, joints):
+        import xml.etree.ElementTree as ET
+        import numpy as np
+        from hruh_lab.portable import Kinematics
+        self.np, self.kin, self.joints = np, Kinematics(urdf), list(joints)
+        self.inertial = {}
+        for link in ET.parse(urdf).getroot().findall("link"):
+            inertial = link.find("inertial")
+            if inertial is not None:
+                origin = inertial.find("origin")
+                com = [float(v) for v in origin.get("xyz", "0 0 0").split()] if origin is not None else [0.0] * 3
+                self.inertial[link.get("name")] = (float(inertial.find("mass").get("value")), np.array(com + [1.0]))
+        joint_child = {name: child for child, (_, name, *_) in self.kin.by_child.items()}
+        children = {}
+        for child, (parent, *_) in self.kin.by_child.items():
+            children.setdefault(parent, []).append(child)
+
+        def subtree(link):
+            return [link] + [l for c in children.get(link, []) for l in subtree(c)]
+        self.child = {j: joint_child[j] for j in self.joints}
+        self.subtree = {j: [l for l in subtree(joint_child[j]) if l in self.inertial] for j in self.joints}
+        self.links = sorted({l for j in self.joints for l in self.subtree[j]} | set(self.child.values()))
+
+    def torques(self, positions, quaternion):
+        """{joint: torque} that holds each joint's subtree against gravity (pelvis orientation xyzw)."""
+        from hruh_lab.portable import rotation
+        np = self.np
+        gravity = rotation(quaternion).T @ np.array([0.0, 0.0, -9.81])        # in the pelvis frame
+        frame = {l: self.kin.transform(l, positions) for l in self.links}
+        com = {l: (frame[l] @ self.inertial[l][1])[:3] for l in self.links if l in self.inertial}
+        out = {}
+        for j in self.joints:
+            joint = frame[self.child[j]]
+            axis = joint[:3, :3] @ np.asarray(self.kin.by_child[self.child[j]][3], dtype=float)
+            moment = sum(np.cross(com[l] - joint[:3, 3], self.inertial[l][0] * gravity) for l in self.subtree[j])
+            out[j] = -float(axis @ moment)      # cancel gravity's moment about the joint axis
+        return out
+
+
 def main():
     import numpy as np
     import torch
@@ -64,6 +107,29 @@ def main():
     torch.set_num_threads(1)
     model = torch.jit.load(str(policy_path), map_location="cpu").eval()
     io = PolicyIO(contract, args.bundle / "robot.urdf")
+    # joints trained with gravity compensation: the arms moving while walking, or the arm/hand policy
+    from hruh_lab.joints import ARM_JOINTS
+    arm = ARM_JOINTS["left"] + ARM_JOINTS["right"]          # arm joints only, as in training (actions.py)
+    compensated = [j for j in ((contract.get("arm_motion") or {}).get("joints")
+                               or (contract["policy_joints"] if contract["skill"] in ("reach", "lift") else []))
+                   if j in arm]
+    arm_gravity = ArmGravity(args.bundle / "robot.urdf", compensated) if compensated else None
+
+    # g(q) is refreshed once per policy step (50 Hz, as the walking task does in training), not on
+    # every 500 Hz joint state: at ~5 ms per evaluation it slowed the whole torque loop, legs included
+    gravity = {"feed": None, "at": None}
+
+    def efforts(targets, positions, velocities, quaternion, refresh=False):
+        output = io.efforts(targets, positions, velocities)
+        if arm_gravity is not None:
+            if refresh or gravity["feed"] is None:
+                gravity["feed"] = arm_gravity.torques(positions, quaternion)
+            feed = gravity["feed"]
+            for i, name in enumerate(contract["effort_joints"]):
+                if name in feed:
+                    limit = contract["actuators"][name]["effort"]
+                    output[i] = float(np.clip(output[i] + feed[name], -limit, limit))
+        return output
     rclpy.init(args=ros_args)
 
     class PolicyNode(Node):
@@ -184,7 +250,8 @@ def main():
                 # Hold the stand pose with the trained PD gains, then hand over to the policy.
                 if self.hold_start is None:
                     self.hold_start = now
-                self.publish(io.efforts(dict(contract["default_positions"]), self.positions, self.velocities))
+                self.publish(efforts(dict(contract["default_positions"]), self.positions, self.velocities,
+                                     self.quaternion))
                 if now - self.hold_start < args.hold:
                     return
                 if not contract["fixed_base"]:
@@ -211,6 +278,7 @@ def main():
             if self.fallen:
                 self.publish([0.0] * len(contract["effort_joints"]))
                 return
+            refresh_gravity = False
             if self.last_policy is None or now - self.last_policy >= contract["control_dt"] - 1e-6:
                 if args.scripted:
                     name, command = movement_at(now - self.start)
@@ -231,13 +299,14 @@ def main():
                 with torch.inference_mode():
                     action = model(torch.from_numpy(observation).unsqueeze(0)).squeeze(0).numpy()
                 self.targets = io.targets(action)
+                refresh_gravity = True
                 self.last_policy = now
                 self.report["policy_steps"] += 1
                 if not self.fallen:
                     self.report["policy_rate_hz"] = round(self.report["policy_steps"] / max(now - self.start, 1e-3), 1)
-            efforts = io.efforts(self.targets, self.positions, self.velocities)
-            self.report["peak_abs_effort"] = max(self.report["peak_abs_effort"], max(abs(x) for x in efforts))
-            self.publish(efforts)
+            command = efforts(self.targets, self.positions, self.velocities, self.quaternion, refresh_gravity)
+            self.report["peak_abs_effort"] = max(self.report["peak_abs_effort"], max(abs(x) for x in command))
+            self.publish(command)
 
     node = PolicyNode()
     wall_start = time.monotonic()

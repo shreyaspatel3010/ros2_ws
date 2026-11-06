@@ -202,10 +202,20 @@ gpu="$(nvidia-smi --query-gpu=name,memory.total,memory.free --format=csv,noheade
 say "GPU: $gpu"
 "$PY" -c 'import torch; assert torch.cuda.is_available(), "CUDA unavailable"' \
   || { say 'PyTorch cannot use CUDA in the Isaac Python'; exit 1; }
-if [[ ! -f "$HRUH_URDF" ]]; then
-  say "Exporting the robot model for Isaac"
-  /usr/bin/python3 src/hruh_isaac/scripts/export_isaac_urdf.py --output "$HRUH_URDF" > "$OFFLINE/urdf_export.log" 2>&1 \
-    || { say "URDF export failed: $OFFLINE/urdf_export.log"; exit 1; }
+# Re-export on every start: an edited xacro must reach training (the file is only replaced
+# when its content changed, so an unchanged robot keeps its run fingerprint).
+mkdir -p "$(dirname "$HRUH_URDF")"
+if /usr/bin/python3 src/hruh_isaac/scripts/export_isaac_urdf.py --output "$HRUH_URDF.new" > "$OFFLINE/urdf_export.log" 2>&1; then
+  if [[ -f "$HRUH_URDF" ]] && cmp -s "$HRUH_URDF.new" "$HRUH_URDF"; then
+    rm -f "$HRUH_URDF.new"
+  else
+    [[ -f "$HRUH_URDF" ]] && say "Robot model changed: Isaac URDF re-exported"
+    mv "$HRUH_URDF.new" "$HRUH_URDF"
+  fi
+else
+  rm -f "$HRUH_URDF.new"
+  [[ -f "$HRUH_URDF" ]] || { say "URDF export failed: $OFFLINE/urdf_export.log"; exit 1; }
+  say "URDF export failed (see $OFFLINE/urdf_export.log): using the existing $HRUH_URDF"
 fi
 if [[ "$GAZEBO" == 1 ]] && ! { command -v gz >/dev/null && ros2 pkg prefix gz_ros2_control >/dev/null 2>&1; }; then
   say "Gazebo / gz_ros2_control not found: skipping the Gazebo transfer tests"
@@ -265,18 +275,26 @@ skill_envs() {
   case "$1" in lift) echo 1024;; *) echo 2048;; esac
 }
 round_of() { ((ROUNDS)) && echo "/$ROUNDS"; }
-warm_start_checkpoint() {   # newest other run's best.json for $skill whose checkpoint still exists
-  # (argument "tuning": print that run's tuning.json instead)
+warm_start_checkpoint() {   # newest other run's policy for $skill whose checkpoint still exists:
+  # the confirmed one if the skill passed there (a first-round pass writes no best.json),
+  # else its best round. (argument "tuning": print that run's tuning.json instead)
   /usr/bin/python3 - "$OFFLINE" "$RUN_ID" "$skill" "${1:-checkpoint}" <<'PY'
 import json, sys
 from pathlib import Path
 offline, run, skill, what = Path(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
-for best in sorted(offline.glob(f"*/{skill}/best.json"), key=lambda p: p.stat().st_mtime, reverse=True):
-    if best.parent.parent.name == run:
+candidates = []
+for state in offline.glob(f"*/{skill}"):
+    if state.parent.name == run:
         continue
-    checkpoint = json.loads(best.read_text()).get("checkpoint", "")
+    outcome = state / "outcome.txt"
+    if outcome.is_file() and outcome.read_text().startswith("passed") and (state / "latest_checkpoint.txt").is_file():
+        candidates.append((outcome.stat().st_mtime, state, (state / "latest_checkpoint.txt").read_text().strip()))
+    elif (state / "best.json").is_file():
+        best = state / "best.json"
+        candidates.append((best.stat().st_mtime, state, json.loads(best.read_text()).get("checkpoint", "")))
+for _, state, checkpoint in sorted(candidates, key=lambda c: c[0], reverse=True):
     if Path(checkpoint).is_file():
-        print(best.parent / "tuning.json" if what == "tuning" else checkpoint)
+        print(state / "tuning.json" if what == "tuning" else checkpoint)
         break
 PY
 }
@@ -302,20 +320,16 @@ train_round() {
     checkpoint="$(best_checkpoint)"
     [[ -f "$checkpoint" ]] || checkpoint="$(latest_checkpoint "$ROOT/logs/rsl_rl/$experiment")"
     # an interrupted round continues from its *own* newest save with the iterations it still needs
-    local iterations="$ITERATIONS" partial start done_its
+    local iterations="$ITERATIONS" partial start done_its continuing=0
     partial="$(latest_checkpoint "$ROOT/logs/rsl_rl/$experiment")"
     start="$(cat "$dir/round_${round}_start" 2>/dev/null || true)"
     if [[ -n "$start" && -f "$partial" && "$(basename "$(dirname "$partial")")" == *_round_"$round" ]]; then
       done_its=$(( $(basename "$partial" .pt | tr -dc 0-9) - start + 1 ))
-      if (( done_its > 0 )); then
-        checkpoint="$partial" iterations=$(( ITERATIONS - done_its ))
+      if (( done_its > 0 && done_its <= ITERATIONS )); then
+        checkpoint="$partial" iterations=$(( ITERATIONS - done_its )) continuing=1
         (( iterations >= 1 )) || iterations=1
         say "Continuing interrupted round $round: $done_its of $ITERATIONS iterations done"
       fi
-    elif [[ -z "$start" ]]; then
-      # first launch of this round: remember its first global iteration (checkpoints are model_<iteration>)
-      if [[ -f "$checkpoint" ]]; then start=$(( $(basename "$checkpoint" .pt | tr -dc 0-9) + 1 )); else start=0; fi
-      echo "$start" > "$dir/round_${round}_start"
     fi
     # new experiment (code changed): start from the best policy of the previous run of this
     # skill. Only on the first attempt - if the network no longer fits, retry from scratch.
@@ -331,6 +345,12 @@ train_round() {
           say "Warm start: inherited the auto-tuned settings of $(basename "$(dirname "$(dirname "$previous_tuning")")")"
         fi
       fi
+    fi
+    if (( ! continuing )); then
+      # fresh start of this round: remember its first global iteration (checkpoints are model_<iteration>).
+      # Written after the warm-start choice: a warm-started round begins after that checkpoint, not at 0.
+      if [[ -f "$checkpoint" ]]; then start=$(( $(basename "$checkpoint" .pt | tr -dc 0-9) + 1 )); else start=0; fi
+      echo "$start" > "$dir/round_${round}_start"
     fi
     local resume=()
     [[ -z "$checkpoint" ]] || resume=(--checkpoint "$checkpoint")

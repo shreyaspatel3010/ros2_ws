@@ -1,0 +1,271 @@
+{
+  "checkpoint": "/home/shreyas/ros2_ws/logs/rsl_rl/hruh_auto_d4830de8f0_motion/2026-11-05_22-20-17_round_1/model_7991.pt",
+  "seed": 4242,
+  "terrain": "motion",
+  "sensor_noise": true,
+  "startup_randomization": true,
+  "passed_benchmark": true,
+  "gate": "Every scenario: no falls, vx/vy MAE <=0.15 m/s, yaw MAE <=0.25 rad/s, standing still within 2 s of every stop command",
+  "falls": 0,
+  "scope": "Simulation locomotion benchmark; no hardware, manipulation or get-up validation; motion: arms swing (standard scenarios) or move to random poses (*_arms)",
+  "results": [
+    {
+      "scenario": "stand",
+      "trials": 32,
+      "duration_s": 20.0,
+      "falls": 0,
+      "survival_fraction": 1.0,
+      "mean_time_to_fall_or_end_s": 20.000267028808594,
+      "velocity_mae_while_alive_vx_vy_wz": [
+        0.017231276258826256,
+        0.016782982274889946,
+        0.03946204483509064
+      ],
+      "yaw_rate_error_signed_mean": -0.0023042229004204273,
+      "heading_change_rad_mean_abs": 0.034788578748703,
+      "push_delta_velocity_world_xy": null,
+      "push_applied_trials": 0,
+      "stop_settle_s_max": null
+    },
+    {
+      "scenario": "forward",
+      "trials": 32,
+      "duration_s": 20.0,
+      "falls": 0,
+      "survival_fraction": 1.0,
+      "mean_time_to_fall_or_end_s": 20.000267028808594,
+      "velocity_mae_while_alive_vx_vy_wz": [
+        0.04079108685255051,
+        0.027720801532268524,
+        0.08786984533071518
+      ],
+      "yaw_rate_error_signed_mean": 0.00047888405970297754,
+      "heading_change_rad_mean_abs": 0.07995185256004333,
+      "push_delta_velocity_world_xy": null,
+      "push_applied_trials": 0,
+      "stop_settle_s_max": null
+    },
+    {
+      "scenario": "fast",
+      "trials": 32,
+      "duration_s": 20.0,
+      "falls": 0,
+      "survival_fraction": 1.0,
+      "mean_time_to_fall_or_end_s": 20.000267028808594,
+      "velocity_mae_while_alive_vx_vy_wz": [
+        0.04851025342941284,
+        0.027984661981463432,
+        0.09400627017021179
+      ],
+      "yaw_rate_error_signed_mean": -0.0006708865403197706,
+      "heading_change_rad_mean_abs": 0.08453453332185745,
+      "push_delta_velocity_world_xy": null,
+      "push_applied_trials": 0,
+      "stop_settle_s_max": null
+    },
+    {
+      "scenario": "reverse",
+      "trials": 32,
+      "duration_s": 20.0,
+      "falls": 0,
+      "survival_fraction": 1.0,
+      "mean_time_to_fall_or_end_s": 20.000267028808594,
+      "velocity_mae_while_alive_vx_vy_wz": [
+        0.041037801653146744,
+        0.026151584461331367,
+        0.08005907386541367
+      ],
+      "yaw_rate_error_signed_mean": -0.0014896292705088854,
+      "heading_change_rad_mean_abs": 0.22147046029567719,
+      "push_delta_velocity_world_xy": null,
+      "push_applied_trials": 0,
+      "stop_settle_s_max": null
+    },
+    {
+      "scenario": "sidestep",
+      "trials": 32,
+      "duration_s": 20.0,
+      "falls": 0,
+      "survival_fraction": 1.0,
+      "mean_time_to_fall_or_end_s": 20.000267028808594,
+      "velocity_mae_while_alive_vx_vy_wz": [
+        0.026463422924280167,
+        0.03591855615377426,
+        0.07059302926063538
+      ],
+      "yaw_rate_error_signed_mean": -0.010256892070174217,
+      "heading_change_rad_mean_abs": 0.2088022381067276,
+      "push_delta_velocity_world_xy": null,
+      "push_applied_trials": 0,
+      "stop_settle_s_max": null
+    },
+    {
+      "scenario": "turn",
+      "trials": 32,
+      "duration_s": 20.0,
+      "falls": 0,
+      "survival_fraction": 1.0,
+      "mean_time_to_fall_or_end_s": 20.000267028808594,
+      "velocity_mae_while_alive_vx_vy_wz": [
+        0.029235675930976868,
+        0.023604359477758408,
+        0.07994493842124939
+      ],
+      "yaw_rate_error_signed_mean": -0.010001339949667454,
+      "heading_change_rad_mean_abs": 2.892923355102539,
+      "push_delta_velocity_world_xy": null,
+      "push_applied_trials": 0,
+      "stop_settle_s_max": null
+    },
+    {
+      "scenario": "stop_reverse",
+      "trials": 32,
+      "duration_s": 20.0,
+      "falls": 0,
+      "survival_fraction": 1.0,
+      "mean_time_to_fall_or_end_s": 20.000267028808594,
+      "velocity_mae_while_alive_vx_vy_wz": [
+        0.031057383865118027,
+        0.027548691257834435,
+        0.07447368651628494
+      ],
+      "yaw_rate_error_signed_mean": 0.0041049388237297535,
+      "heading_change_rad_mean_abs": 2.888453722000122,
+      "push_delta_velocity_world_xy": null,
+      "push_applied_trials": 0,
+      "stop_settle_s_max": 0.6000000238418579
+    },
+    {
+      "scenario": "sudden_stop",
+      "trials": 32,
+      "duration_s": 20.0,
+      "falls": 0,
+      "survival_fraction": 1.0,
+      "mean_time_to_fall_or_end_s": 20.000267028808594,
+      "velocity_mae_while_alive_vx_vy_wz": [
+        0.02818390354514122,
+        0.024329327046871185,
+        0.0632142648100853
+      ],
+      "yaw_rate_error_signed_mean": -0.0020409233402460814,
+      "heading_change_rad_mean_abs": 2.4982783794403076,
+      "push_delta_velocity_world_xy": null,
+      "push_applied_trials": 0,
+      "stop_settle_s_max": 0.699999988079071
+    },
+    {
+      "scenario": "push_stand",
+      "trials": 32,
+      "duration_s": 20.0,
+      "falls": 0,
+      "survival_fraction": 1.0,
+      "mean_time_to_fall_or_end_s": 20.000267028808594,
+      "velocity_mae_while_alive_vx_vy_wz": [
+        0.020913811400532722,
+        0.021495621651411057,
+        0.042035046964883804
+      ],
+      "yaw_rate_error_signed_mean": -0.0019996643532067537,
+      "heading_change_rad_mean_abs": 0.038201093673706055,
+      "push_delta_velocity_world_xy": [
+        0.2,
+        0.3
+      ],
+      "push_applied_trials": 32,
+      "stop_settle_s_max": null
+    },
+    {
+      "scenario": "push_walk",
+      "trials": 32,
+      "duration_s": 20.0,
+      "falls": 0,
+      "survival_fraction": 1.0,
+      "mean_time_to_fall_or_end_s": 20.000267028808594,
+      "velocity_mae_while_alive_vx_vy_wz": [
+        0.04389183595776558,
+        0.032183937728405,
+        0.08829033374786377
+      ],
+      "yaw_rate_error_signed_mean": 0.0010369044030085206,
+      "heading_change_rad_mean_abs": 0.08828052878379822,
+      "push_delta_velocity_world_xy": [
+        0.2,
+        0.3
+      ],
+      "push_applied_trials": 32,
+      "stop_settle_s_max": null
+    },
+    {
+      "scenario": "stand_arms",
+      "trials": 32,
+      "duration_s": 20.0,
+      "falls": 0,
+      "survival_fraction": 1.0,
+      "mean_time_to_fall_or_end_s": 20.000267028808594,
+      "velocity_mae_while_alive_vx_vy_wz": [
+        0.025982975959777832,
+        0.024405961856245995,
+        0.05969250574707985
+      ],
+      "yaw_rate_error_signed_mean": -0.0013543105451390147,
+      "heading_change_rad_mean_abs": 0.06856878101825714,
+      "push_delta_velocity_world_xy": null,
+      "push_applied_trials": 0,
+      "stop_settle_s_max": null
+    },
+    {
+      "scenario": "forward_arms",
+      "trials": 32,
+      "duration_s": 20.0,
+      "falls": 0,
+      "survival_fraction": 1.0,
+      "mean_time_to_fall_or_end_s": 20.000267028808594,
+      "velocity_mae_while_alive_vx_vy_wz": [
+        0.04622678831219673,
+        0.031644195318222046,
+        0.09343431890010834
+      ],
+      "yaw_rate_error_signed_mean": -0.0013134374748915434,
+      "heading_change_rad_mean_abs": 0.11087099462747574,
+      "push_delta_velocity_world_xy": null,
+      "push_applied_trials": 0,
+      "stop_settle_s_max": null
+    },
+    {
+      "scenario": "sidestep_arms",
+      "trials": 32,
+      "duration_s": 20.0,
+      "falls": 0,
+      "survival_fraction": 1.0,
+      "mean_time_to_fall_or_end_s": 20.000267028808594,
+      "velocity_mae_while_alive_vx_vy_wz": [
+        0.0340924896299839,
+        0.03834117576479912,
+        0.08523711562156677
+      ],
+      "yaw_rate_error_signed_mean": -0.003987825009971857,
+      "heading_change_rad_mean_abs": 0.21211059391498566,
+      "push_delta_velocity_world_xy": null,
+      "push_applied_trials": 0,
+      "stop_settle_s_max": null
+    },
+    {
+      "scenario": "turn_arms",
+      "trials": 32,
+      "duration_s": 20.0,
+      "falls": 0,
+      "survival_fraction": 1.0,
+      "mean_time_to_fall_or_end_s": 20.000267028808594,
+      "velocity_mae_while_alive_vx_vy_wz": [
+        0.03543112054467201,
+        0.029883448034524918,
+        0.09238403290510178
+      ],
+      "yaw_rate_error_signed_mean": -0.011218513362109661,
+      "heading_change_rad_mean_abs": 2.890972137451172,
+      "push_delta_velocity_world_xy": null,
+      "push_applied_trials": 0,
+      "stop_settle_s_max": null
+    }
+  ]
+}

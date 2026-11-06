@@ -16,8 +16,8 @@ class VelocityGuard:
             raise ValueError("timeout must be positive")
         self.timeout = timeout
         self.clock = clock
-        # the trained command range (Hruh-Velocity-* tasks): >= 0.4 m/s in every direction
-        self.limits = ((-0.4, 0.8), (-0.4, 0.4), (-1.0, 1.0))
+        # the trained command range (Hruh-Velocity-* tasks): up to 1.2 m/s forward
+        self.limits = ((-0.6, 1.2), (-0.5, 0.5), (-1.5, 1.5))
         self.acceleration = (0.8, 0.8, 1.5)
         self.target = [0.0] * 3
         self.value = [0.0] * 3

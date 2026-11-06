@@ -120,3 +120,24 @@ class AutoTuneTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReachPrecisionTest(unittest.TestCase):
+    def tuner(self, std):
+        env = {"rewards": {"position_precise": {"weight": 4.0, "params": {"std": std}}}}
+        return auto_tune.Tuner(env, {}, {}, {"Mean action std": 0.1})
+
+    @staticmethod
+    def evaluation(error):
+        return {"success_fraction": 0.05, "rounds": [{"mean_best_position_error_m": error}]}
+
+    def test_widens_reward_narrower_than_error(self):
+        # 2026-10-05: std 0.008 at a 2.7 cm error gave no gradient for 5 rounds
+        tuner = self.tuner(0.008)
+        tuner.reach(self.evaluation(0.027))
+        self.assertAlmostEqual(tuner.tuning["rewards"]["position_precise"]["params"]["std"], 0.018, places=4)
+
+    def test_sharpens_while_error_is_inside_std(self):
+        tuner = self.tuner(0.03)
+        tuner.reach(self.evaluation(0.027))
+        self.assertAlmostEqual(tuner.tuning["rewards"]["position_precise"]["params"]["std"], 0.0255, places=4)

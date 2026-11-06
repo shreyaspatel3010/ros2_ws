@@ -80,6 +80,8 @@ class PolicyIO:
                  "projected_gravity": rotation(quaternion).T @ [0,0,-1],
                  "velocity_commands": np.asarray(command),
                  "pose_command": np.r_[hand_target, 0.0, 0.0, 0.0, 1.0]}
+        if "wrist_to_target" in self.cfg["observation_terms"]:      # reach: hand error, pelvis frame (FK)
+            terms["wrist_to_target"] = np.asarray(hand_target) - self.kinematics.transform("right_wrist", positions)[:3, 3]
         if self.cfg["skill"] == "lift":
             if object_state is None or np.asarray(object_state).shape != (13,):
                 raise ValueError("Lift requires object position, xyzw quaternion and world-frame velocity")

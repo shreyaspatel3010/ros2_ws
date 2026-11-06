@@ -28,6 +28,8 @@ def scenario_command(name, seconds):
         return (0.4, 0.0, 0.0)          # minimum required walking speed
     if name == "fast":
         return (0.6, 0.0, 0.0)
+    if name == "faster":
+        return (1.0, 0.0, 0.0)          # brisk walk (trained up to 1.2 m/s)
     if name == "reverse":
         return (-0.3, 0.0, 0.0)
     if name == "sidestep":
@@ -36,8 +38,8 @@ def scenario_command(name, seconds):
         return (0.0, 0.0, 0.8)
     if name == "sudden_stop":
         # full speed in every direction, each followed by an instant stop (2.5 s segments)
-        return ((0.6, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.4, 0.0), (0.0, 0.0, 0.0),
-                (0.0, 0.0, 1.0), (0.0, 0.0, 0.0), (-0.4, 0.0, 0.0), (0.0, 0.0, 0.0))[int(seconds / 2.5) % 8]
+        return ((1.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.5, 0.0), (0.0, 0.0, 0.0),
+                (0.0, 0.0, 1.5), (0.0, 0.0, 0.0), (-0.6, 0.0, 0.0), (0.0, 0.0, 0.0))[int(seconds / 2.5) % 8]
     # Abrupt joystick changes, including a full stop and reversing direction.
     return ((0.5, 0.0, 0.0), (0.0, 0.0, 0.0), (-0.3, 0.0, 0.0),
             (0.0, -0.3, -0.6))[int(seconds / 5) % 4]
@@ -176,7 +178,7 @@ def set_arm_mode(env, name):
 
 def evaluate(env, policy, args):
     import torch
-    names = ("stand", "forward", "fast", "reverse", "sidestep", "turn", "stop_reverse", "sudden_stop",
+    names = ("stand", "forward", "fast", "faster", "reverse", "sidestep", "turn", "stop_reverse", "sudden_stop",
              "push_stand", "push_walk")
     if "arm_motion" in env.unwrapped.command_manager.active_terms:
         names += ARM_SCENARIOS

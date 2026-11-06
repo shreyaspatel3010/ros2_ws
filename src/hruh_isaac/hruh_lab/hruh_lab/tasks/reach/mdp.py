@@ -4,6 +4,15 @@ from isaaclab.managers import ManagerTermBase
 from isaaclab.utils.math import quat_apply
 
 
+def wrist_to_target(env, command_name, asset_cfg):
+    """Target minus wrist position in the pelvis (root) frame - the hand's remaining error."""
+    from isaaclab.utils.math import subtract_frame_transforms
+    robot = env.scene[asset_cfg.name]
+    wrist, _ = subtract_frame_transforms(robot.data.root_pos_w.torch, robot.data.root_quat_w.torch,
+                                         robot.data.body_pos_w.torch[:, asset_cfg.body_ids[0]])
+    return env.command_manager.get_command(command_name)[:, :3] - wrist
+
+
 def grasp_position(env):
     robot = env.scene["robot"]
     body, _ = robot.find_bodies("right_wrist")

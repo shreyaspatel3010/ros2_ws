@@ -2,6 +2,7 @@
 and arm motion while walking (Hruh-Velocity-Motion-v0)."""
 from isaaclab.envs.mdp import UniformVelocityCommand
 from isaaclab.managers import CommandTerm
+from .gravity import compensate_gravity
 
 
 class ControllableVelocityCommand(UniformVelocityCommand):
@@ -129,3 +130,4 @@ class ArmMotionCommand(CommandTerm):
         step = self.cfg.max_rate * self._env.step_dt
         self.target += torch.clamp(desired - self.target, -step, step)
         self.robot.set_joint_position_target(self.target, joint_ids=self.joint_ids)
+        compensate_gravity(self.robot, self.joint_ids)     # same arm controller as reach / deployment

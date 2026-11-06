@@ -1,0 +1,487 @@
+{
+  "schema_version": 1,
+  "skill": "lift",
+  "simulation_only": true,
+  "policy_sha256": "be0c4364d05da8e565dc2259eb747d9d5e40474c5d0d2e6e47ed27f9255ddc12",
+  "checkpoint": "/home/shreyas/ros2_ws/logs/rsl_rl/hruh_auto_d4830de8f0_lift/2026-11-06_00-20-55_round_2/model_1998.pt",
+  "control_dt": 0.02,
+  "physics_dt": 0.0025,
+  "observation_terms": [
+    "joint_pos",
+    "joint_vel",
+    "actions",
+    "object_state"
+  ],
+  "history_length": 1,
+  "observation_size": 52,
+  "policy_joints": [
+    "chest_to_right_shoulder",
+    "right_shoulder_to_bisecp",
+    "right_bisecp_to_elbow_inword",
+    "right_elbow_inword_to_midle",
+    "right_forarm_to_wrist",
+    "right_palm_to_thomb",
+    "right_thomb_to_thomb_middle",
+    "right_thomb_middle_to_thomb_upper",
+    "right_palm_to_finger1_lower",
+    "right_palm_to_finger2_lower",
+    "right_palm_to_finger3_lower",
+    "right_palm_to_finger4_lower"
+  ],
+  "effort_joints": [
+    "left_hip_yaw_joint",
+    "left_hip_roll_joint",
+    "left_hip_pitch_joint",
+    "left_knee_joint",
+    "left_ankle_pitch_joint",
+    "left_ankle_roll_joint",
+    "left_toe_joint",
+    "right_hip_yaw_joint",
+    "right_hip_roll_joint",
+    "right_hip_pitch_joint",
+    "right_knee_joint",
+    "right_ankle_pitch_joint",
+    "right_ankle_roll_joint",
+    "right_toe_joint",
+    "chest_to_neck",
+    "neck_to_head",
+    "chest_to_right_shoulder",
+    "right_shoulder_to_bisecp",
+    "right_bisecp_to_elbow_inword",
+    "right_elbow_inword_to_midle",
+    "right_forarm_to_wrist",
+    "right_palm_to_thomb",
+    "right_thomb_to_thomb_middle",
+    "right_thomb_middle_to_thomb_upper",
+    "right_palm_to_finger1_lower",
+    "right_palm_to_finger2_lower",
+    "right_palm_to_finger3_lower",
+    "right_palm_to_finger4_lower",
+    "chest_to_left_shoulder",
+    "left_shoulder_to_bisecp",
+    "left_bisecp_to_elbow_inword",
+    "left_elbow_inword_to_midle",
+    "left_forarm_to_wrist",
+    "left_palm_to_thomb",
+    "left_thomb_to_thomb_middle",
+    "left_thomb_middle_to_thomb_upper",
+    "left_palm_to_finger1_lower",
+    "left_palm_to_finger2_lower",
+    "left_palm_to_finger3_lower",
+    "left_palm_to_finger4_lower"
+  ],
+  "default_positions": {
+    "left_hip_yaw_joint": 0.0,
+    "right_hip_yaw_joint": 0.0,
+    "chest_to_neck": 0.0,
+    "chest_to_right_shoulder": 0.6000000238418579,
+    "chest_to_left_shoulder": 0.0,
+    "left_hip_roll_joint": 0.0,
+    "right_hip_roll_joint": 0.0,
+    "neck_to_head": 0.0,
+    "right_shoulder_to_bisecp": 0.30000001192092896,
+    "left_shoulder_to_bisecp": -0.10000000149011612,
+    "left_hip_pitch_joint": -0.20999999344348907,
+    "right_hip_pitch_joint": -0.20999999344348907,
+    "right_bisecp_to_elbow_inword": 0.0,
+    "left_bisecp_to_elbow_inword": 0.0,
+    "left_knee_joint": 0.36000001430511475,
+    "right_knee_joint": 0.36000001430511475,
+    "right_elbow_inword_to_midle": 0.800000011920929,
+    "left_elbow_inword_to_midle": 0.30000001192092896,
+    "left_ankle_pitch_joint": -0.15000000596046448,
+    "right_ankle_pitch_joint": -0.15000000596046448,
+    "right_forarm_to_wrist": 0.0,
+    "left_forarm_to_wrist": 0.0,
+    "left_ankle_roll_joint": 0.0,
+    "right_ankle_roll_joint": 0.0,
+    "right_palm_to_thomb": 0.0,
+    "right_palm_to_finger1_lower": 0.0,
+    "right_palm_to_finger2_lower": 0.0,
+    "right_palm_to_finger3_lower": 0.0,
+    "right_palm_to_finger4_lower": 0.0,
+    "left_palm_to_thomb": 0.0,
+    "left_palm_to_finger1_lower": 0.0,
+    "left_palm_to_finger2_lower": 0.0,
+    "left_palm_to_finger3_lower": 0.0,
+    "left_palm_to_finger4_lower": 0.0,
+    "left_toe_joint": 0.0,
+    "right_toe_joint": 0.0,
+    "right_thomb_to_thomb_middle": 0.0,
+    "right_finger1_lower_to_finger1_middle": 0.0,
+    "right_finger2_lower_to_finger2_middle": 0.0,
+    "right_finger3_lower_to_finger3_middle": 0.0,
+    "right_finger4_lower_to_finger4_middle": 0.0,
+    "left_thomb_to_thomb_middle": 0.0,
+    "left_finger1_lower_to_finger1_middle": 0.0,
+    "left_finger2_lower_to_finger2_middle": 0.0,
+    "left_finger3_lower_to_finger3_middle": 0.0,
+    "left_finger4_lower_to_finger4_middle": 0.0,
+    "right_thomb_middle_to_thomb_upper": 0.0,
+    "right_finger1_middle_to_finger1_upper": 0.0,
+    "right_finger2_middle_to_finger2_upper": 0.0,
+    "right_finger3_middle_to_finger3_upper": 0.0,
+    "right_finger4_middle_to_finger4_upper": 0.0,
+    "left_thomb_middle_to_thomb_upper": 0.0,
+    "left_finger1_middle_to_finger1_upper": 0.0,
+    "left_finger2_middle_to_finger2_upper": 0.0,
+    "left_finger3_middle_to_finger3_upper": 0.0,
+    "left_finger4_middle_to_finger4_upper": 0.0
+  },
+  "observation_joints": [
+    "chest_to_right_shoulder",
+    "right_shoulder_to_bisecp",
+    "right_bisecp_to_elbow_inword",
+    "right_elbow_inword_to_midle",
+    "right_forarm_to_wrist",
+    "right_palm_to_thomb",
+    "right_thomb_to_thomb_middle",
+    "right_thomb_middle_to_thomb_upper",
+    "right_palm_to_finger1_lower",
+    "right_palm_to_finger2_lower",
+    "right_palm_to_finger3_lower",
+    "right_palm_to_finger4_lower"
+  ],
+  "arm_motion": null,
+  "target_rate_limit": 0.8,
+  "scale": [
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.9,
+    0.45,
+    0.5,
+    0.6,
+    0.6,
+    0.6,
+    0.6
+  ],
+  "offset": [
+    0.6,
+    0.3,
+    0.0,
+    0.8,
+    0.0,
+    0.9,
+    -0.45,
+    -0.5,
+    0.6,
+    0.6,
+    0.6,
+    0.6
+  ],
+  "limits": [
+    [
+      -1.57,
+      3.14
+    ],
+    [
+      -0.45,
+      1.57
+    ],
+    [
+      -1.57,
+      1.57
+    ],
+    [
+      0.0,
+      1.9
+    ],
+    [
+      -1.57,
+      1.57
+    ],
+    [
+      0.0,
+      1.8
+    ],
+    [
+      -0.9,
+      0.0
+    ],
+    [
+      -1.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.2
+    ],
+    [
+      0.0,
+      1.2
+    ],
+    [
+      0.0,
+      1.2
+    ],
+    [
+      0.0,
+      1.2
+    ]
+  ],
+  "actuators": {
+    "left_hip_yaw_joint": {
+      "kp": 150.0,
+      "kd": 5.0,
+      "effort": 150.0,
+      "velocity": 8.0
+    },
+    "left_hip_roll_joint": {
+      "kp": 200.0,
+      "kd": 5.0,
+      "effort": 200.0,
+      "velocity": 8.0
+    },
+    "left_hip_pitch_joint": {
+      "kp": 200.0,
+      "kd": 5.0,
+      "effort": 250.0,
+      "velocity": 8.0
+    },
+    "left_knee_joint": {
+      "kp": 250.0,
+      "kd": 6.0,
+      "effort": 300.0,
+      "velocity": 10.0
+    },
+    "left_ankle_pitch_joint": {
+      "kp": 60.0,
+      "kd": 3.0,
+      "effort": 150.0,
+      "velocity": 10.0
+    },
+    "left_ankle_roll_joint": {
+      "kp": 60.0,
+      "kd": 3.0,
+      "effort": 100.0,
+      "velocity": 10.0
+    },
+    "left_toe_joint": {
+      "kp": 15.0,
+      "kd": 0.5,
+      "effort": 40.0,
+      "velocity": 10.0
+    },
+    "right_hip_yaw_joint": {
+      "kp": 150.0,
+      "kd": 5.0,
+      "effort": 150.0,
+      "velocity": 8.0
+    },
+    "right_hip_roll_joint": {
+      "kp": 200.0,
+      "kd": 5.0,
+      "effort": 200.0,
+      "velocity": 8.0
+    },
+    "right_hip_pitch_joint": {
+      "kp": 200.0,
+      "kd": 5.0,
+      "effort": 250.0,
+      "velocity": 8.0
+    },
+    "right_knee_joint": {
+      "kp": 250.0,
+      "kd": 6.0,
+      "effort": 300.0,
+      "velocity": 10.0
+    },
+    "right_ankle_pitch_joint": {
+      "kp": 60.0,
+      "kd": 3.0,
+      "effort": 150.0,
+      "velocity": 10.0
+    },
+    "right_ankle_roll_joint": {
+      "kp": 60.0,
+      "kd": 3.0,
+      "effort": 100.0,
+      "velocity": 10.0
+    },
+    "right_toe_joint": {
+      "kp": 15.0,
+      "kd": 0.5,
+      "effort": 40.0,
+      "velocity": 10.0
+    },
+    "chest_to_neck": {
+      "kp": 30.0,
+      "kd": 2.0,
+      "effort": 20.0,
+      "velocity": 4.0
+    },
+    "neck_to_head": {
+      "kp": 30.0,
+      "kd": 2.0,
+      "effort": 20.0,
+      "velocity": 4.0
+    },
+    "chest_to_right_shoulder": {
+      "kp": 60.0,
+      "kd": 3.0,
+      "effort": 60.0,
+      "velocity": 4.0
+    },
+    "right_shoulder_to_bisecp": {
+      "kp": 60.0,
+      "kd": 3.0,
+      "effort": 60.0,
+      "velocity": 4.0
+    },
+    "right_bisecp_to_elbow_inword": {
+      "kp": 60.0,
+      "kd": 3.0,
+      "effort": 60.0,
+      "velocity": 4.0
+    },
+    "right_elbow_inword_to_midle": {
+      "kp": 60.0,
+      "kd": 3.0,
+      "effort": 60.0,
+      "velocity": 4.0
+    },
+    "right_forarm_to_wrist": {
+      "kp": 60.0,
+      "kd": 3.0,
+      "effort": 60.0,
+      "velocity": 4.0
+    },
+    "right_palm_to_thomb": {
+      "kp": 5.0,
+      "kd": 0.2,
+      "effort": 10.0,
+      "velocity": 6.0
+    },
+    "right_thomb_to_thomb_middle": {
+      "kp": 5.0,
+      "kd": 0.2,
+      "effort": 10.0,
+      "velocity": 6.0
+    },
+    "right_thomb_middle_to_thomb_upper": {
+      "kp": 5.0,
+      "kd": 0.2,
+      "effort": 10.0,
+      "velocity": 6.0
+    },
+    "right_palm_to_finger1_lower": {
+      "kp": 5.0,
+      "kd": 0.2,
+      "effort": 10.0,
+      "velocity": 6.0
+    },
+    "right_palm_to_finger2_lower": {
+      "kp": 5.0,
+      "kd": 0.2,
+      "effort": 10.0,
+      "velocity": 6.0
+    },
+    "right_palm_to_finger3_lower": {
+      "kp": 5.0,
+      "kd": 0.2,
+      "effort": 10.0,
+      "velocity": 6.0
+    },
+    "right_palm_to_finger4_lower": {
+      "kp": 5.0,
+      "kd": 0.2,
+      "effort": 10.0,
+      "velocity": 6.0
+    },
+    "chest_to_left_shoulder": {
+      "kp": 60.0,
+      "kd": 3.0,
+      "effort": 60.0,
+      "velocity": 4.0
+    },
+    "left_shoulder_to_bisecp": {
+      "kp": 60.0,
+      "kd": 3.0,
+      "effort": 60.0,
+      "velocity": 4.0
+    },
+    "left_bisecp_to_elbow_inword": {
+      "kp": 60.0,
+      "kd": 3.0,
+      "effort": 60.0,
+      "velocity": 4.0
+    },
+    "left_elbow_inword_to_midle": {
+      "kp": 60.0,
+      "kd": 3.0,
+      "effort": 60.0,
+      "velocity": 4.0
+    },
+    "left_forarm_to_wrist": {
+      "kp": 60.0,
+      "kd": 3.0,
+      "effort": 60.0,
+      "velocity": 4.0
+    },
+    "left_palm_to_thomb": {
+      "kp": 5.0,
+      "kd": 0.2,
+      "effort": 10.0,
+      "velocity": 6.0
+    },
+    "left_thomb_to_thomb_middle": {
+      "kp": 5.0,
+      "kd": 0.2,
+      "effort": 10.0,
+      "velocity": 6.0
+    },
+    "left_thomb_middle_to_thomb_upper": {
+      "kp": 5.0,
+      "kd": 0.2,
+      "effort": 10.0,
+      "velocity": 6.0
+    },
+    "left_palm_to_finger1_lower": {
+      "kp": 5.0,
+      "kd": 0.2,
+      "effort": 10.0,
+      "velocity": 6.0
+    },
+    "left_palm_to_finger2_lower": {
+      "kp": 5.0,
+      "kd": 0.2,
+      "effort": 10.0,
+      "velocity": 6.0
+    },
+    "left_palm_to_finger3_lower": {
+      "kp": 5.0,
+      "kd": 0.2,
+      "effort": 10.0,
+      "velocity": 6.0
+    },
+    "left_palm_to_finger4_lower": {
+      "kp": 5.0,
+      "kd": 0.2,
+      "effort": 10.0,
+      "velocity": 6.0
+    }
+  },
+  "initial_root_position": [
+    0.0,
+    0.0,
+    1.0
+  ],
+  "fixed_base": true,
+  "raw_action_clip": 2.0,
+  "urdf_sha256": "df1645adb506f7198907068cb3006105d730886a483521ff32d77c048d9ea9a6",
+  "joint_velocity_observation_scale": 1.0,
+  "target_box": null,
+  "object_position": [
+    0.415,
+    -0.29,
+    1.165
+  ],
+  "table_position": [
+    0.55,
+    -0.3,
+    1.09
+  ]
+}

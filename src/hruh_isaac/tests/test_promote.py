@@ -155,12 +155,21 @@ class ArmMotionTest(unittest.TestCase):
         still = self.joints.arm_swing_targets(-0.21, -0.21)
         self.assertEqual(still, {n: self.joints.stand_pose_value(n) for n in still})
 
-    def test_pose_ranges_cover_stand_pose(self):
+    def test_pose_ranges_near_stand_pose(self):
+        # within 0.05 rad: the collision-free abduction starts just outside the stand pose
         for side in self.joints.SIDES:
             for name in self.joints.ARM_JOINTS[side]:
                 lo, hi = self.joints.arm_pose_range(name)
-                self.assertLessEqual(lo, self.joints.stand_pose_value(name))
-                self.assertGreaterEqual(hi, self.joints.stand_pose_value(name))
+                self.assertLessEqual(lo, self.joints.stand_pose_value(name) + 0.05)
+                self.assertGreaterEqual(hi, self.joints.stand_pose_value(name) - 0.05)
+
+    def test_pose_ranges_mirror(self):
+        mirrored = ("shoulder_to_bisecp", "bisecp_to_elbow_inword")    # sign flips per side
+        for left in self.joints.ARM_JOINTS["left"]:
+            right = left.replace("left", "right")
+            lo, hi = self.joints.arm_pose_range(left)
+            expected = (-hi, -lo) if any(m in left for m in mirrored) else (lo, hi)
+            self.assertEqual(self.joints.arm_pose_range(right), expected)
 
 
 @unittest.skipIf(PolicyIO is None, "numpy unavailable")

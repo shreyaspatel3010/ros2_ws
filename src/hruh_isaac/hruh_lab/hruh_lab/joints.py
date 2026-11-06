@@ -57,11 +57,16 @@ def arm_swing_targets(hip_pitch_left, hip_pitch_right, gain=ARM_SWING_GAIN, stan
 
 
 # Arm poses an operator / MoveIt may hold while the robot walks (training samples inside these).
+# Collision-free against the pelvis, lumbar block and hip motors for any walking leg pose:
+# with less abduction or more inward upper-arm rotation the forearm/hand reaches into the
+# body or the swinging hip-roll motor (6% of samples with the old ranges; those arm
+# contacts tripped the legs - the only falls of the redesigned robot, rounds 1-3).
 ARM_POSE_RANGES = {
     "chest_to_{s}_shoulder": (-1.5, 0.4),          # negative = arm forward / up
-    "left_shoulder_to_bisecp": (-1.0, 0.0),        # abduction (sign mirrors per side)
-    "right_shoulder_to_bisecp": (0.0, 1.0),
-    "{s}_bisecp_to_elbow_inword": (-0.8, 0.8),
+    "left_shoulder_to_bisecp": (-1.0, -0.15),      # abduction (sign mirrors per side)
+    "right_shoulder_to_bisecp": (0.15, 1.0),
+    "left_bisecp_to_elbow_inword": (-0.15, 0.8),   # negative = upper arm rotated inward (mirrors per side)
+    "right_bisecp_to_elbow_inword": (-0.8, 0.15),
     "{s}_elbow_inword_to_midle": (0.0, 1.6),
     "{s}_forarm_to_wrist": (-1.0, 1.0),
 }

@@ -68,6 +68,7 @@ def main():
                     alive = torch.ones(env.num_envs, device=env.device, dtype=torch.bool)
                     succeeded = torch.zeros_like(alive)
                     best_error = torch.full((env.num_envs,), torch.inf, device=env.device)
+                    final_error = torch.full((env.num_envs,), torch.inf, device=env.device)
                     max_height = torch.zeros(env.num_envs, device=env.device)
                     time_elapsed = torch.zeros(env.num_envs, device=env.device)
                     if hasattr(policy, "reset"):
@@ -86,6 +87,9 @@ def main():
                             error = position_command_error(env.unwrapped, "ee_pose",
                                 SceneEntityCfg("robot", body_ids=wrist))
                             best_error = torch.where(alive, torch.minimum(best_error, error), best_error)
+                            final_error = torch.where(alive, error, final_error)
+                            # no success termination (the policy reaches and holds): success = came within the gate
+                            succeeded |= alive & (error <= cfg.commands.ee_pose.position_success_threshold)
                         else:
                             height = env.unwrapped.scene["object"].data.root_pos_w.torch[:, 2] - cfg.scene.object.init_state.pos[2]
                             max_height = torch.where(alive, torch.maximum(max_height, height), max_height)
@@ -94,7 +98,8 @@ def main():
                         if not torch.isfinite(actions).all():
                             raise RuntimeError("Non-finite action")
                         obs, _, dones, _ = env.step(actions)
-                        succeeded |= alive & env.unwrapped.termination_manager.get_term("success")
+                        if args.skill != "reach":
+                            succeeded |= alive & env.unwrapped.termination_manager.get_term("success")
                         alive &= ~dones.bool()
                         if hasattr(policy, "reset"):
                             policy.reset(dones)
@@ -105,6 +110,8 @@ def main():
                               "mean_duration_s": float(time_elapsed.mean()), "max_pelvis_position_error_m": max_root_error}
                     if args.skill == "reach":
                         result["mean_best_position_error_m"] = float(best_error.mean())
+                        # where the hand is when the episode ends: does it hold the target?
+                        result["mean_final_position_error_m"] = float(final_error.mean())
                     else:
                         result["mean_max_lift_m"] = float(max_height.mean())
                     results.append(result)

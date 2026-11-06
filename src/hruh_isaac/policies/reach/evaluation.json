@@ -1,0 +1,52 @@
+{
+  "skill": "reach",
+  "checkpoint": "/home/shreyas/ros2_ws/logs/rsl_rl/hruh_auto_d4830de8f0_reach/2026-11-05_23-09-55_round_1/model_3996.pt",
+  "fixed_pelvis": true,
+  "ground_truth_object_state": false,
+  "success_fraction": 0.9921875,
+  "trials": 128,
+  "passed_benchmark": true,
+  "success_definition": "wrist within 2.5 cm",
+  "rounds": [
+    {
+      "seed": 4242,
+      "trials": 32,
+      "successes": 32,
+      "success_fraction": 1.0,
+      "mean_duration_s": 5.999995231628418,
+      "max_pelvis_position_error_m": 0.0003237724304199219,
+      "mean_best_position_error_m": 0.010709616355597973,
+      "mean_final_position_error_m": 0.01086963340640068
+    },
+    {
+      "seed": 4243,
+      "trials": 32,
+      "successes": 32,
+      "success_fraction": 1.0,
+      "mean_duration_s": 5.999995231628418,
+      "max_pelvis_position_error_m": 2.0265579223632812e-05,
+      "mean_best_position_error_m": 0.010823767632246017,
+      "mean_final_position_error_m": 0.010995822958648205
+    },
+    {
+      "seed": 4244,
+      "trials": 32,
+      "successes": 32,
+      "success_fraction": 1.0,
+      "mean_duration_s": 5.999995231628418,
+      "max_pelvis_position_error_m": 1.811981201171875e-05,
+      "mean_best_position_error_m": 0.01102236844599247,
+      "mean_final_position_error_m": 0.011195657774806023
+    },
+    {
+      "seed": 4245,
+      "trials": 32,
+      "successes": 31,
+      "success_fraction": 0.96875,
+      "mean_duration_s": 5.999995231628418,
+      "max_pelvis_position_error_m": 2.1696090698242188e-05,
+      "mean_best_position_error_m": 0.011498620733618736,
+      "mean_final_position_error_m": 0.011674106121063232
+    }
+  ]
+}

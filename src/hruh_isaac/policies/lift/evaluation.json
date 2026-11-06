@@ -1,0 +1,48 @@
+{
+  "skill": "lift",
+  "checkpoint": "/home/shreyas/ros2_ws/logs/rsl_rl/hruh_auto_d4830de8f0_lift/2026-11-06_00-20-55_round_2/model_1998.pt",
+  "fixed_pelvis": true,
+  "ground_truth_object_state": true,
+  "success_fraction": 1.0,
+  "trials": 128,
+  "passed_benchmark": true,
+  "success_definition": "cube lifted 10 cm, thumb and finger contact, held 0.5 s with speed <0.3 m/s",
+  "rounds": [
+    {
+      "seed": 4242,
+      "trials": 32,
+      "successes": 32,
+      "success_fraction": 1.0,
+      "mean_duration_s": 1.758749008178711,
+      "max_pelvis_position_error_m": 0.0002079010009765625,
+      "mean_max_lift_m": 0.2070896029472351
+    },
+    {
+      "seed": 4243,
+      "trials": 32,
+      "successes": 32,
+      "success_fraction": 1.0,
+      "mean_duration_s": 1.764374017715454,
+      "max_pelvis_position_error_m": 4.291534423828125e-06,
+      "mean_max_lift_m": 0.2068014144897461
+    },
+    {
+      "seed": 4244,
+      "trials": 32,
+      "successes": 32,
+      "success_fraction": 1.0,
+      "mean_duration_s": 1.7568738460540771,
+      "max_pelvis_position_error_m": 5.245208740234375e-06,
+      "mean_max_lift_m": 0.21002119779586792
+    },
+    {
+      "seed": 4245,
+      "trials": 32,
+      "successes": 32,
+      "success_fraction": 1.0,
+      "mean_duration_s": 1.7687489986419678,
+      "max_pelvis_position_error_m": 3.814697265625e-06,
+      "mean_max_lift_m": 0.20795929431915283
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "lift",
+  "skill": "lift",
+  "promoted_utc": "20261106T001352Z",
+  "run_id": "auto_d4830de8f0",
+  "checkpoint": "/home/shreyas/ros2_ws/logs/rsl_rl/hruh_auto_d4830de8f0_lift/2026-11-06_00-20-55_round_2/model_1998.pt",
+  "checkpoint_sha256": "56d02424ede87c85be5ceb59122a23630865589bb88dc591e4ccc815853d89e9",
+  "policy_sha256": "be0c4364d05da8e565dc2259eb747d9d5e40474c5d0d2e6e47ed27f9255ddc12",
+  "urdf_sha256": "df1645adb506f7198907068cb3006105d730886a483521ff32d77c048d9ea9a6",
+  "isaac_benchmark": "PASS",
+  "score": 1.0,
+  "gazebo_transfer": "pass",
+  "gazebo_summary": {
+    "completed": true,
+    "falls": 0,
+    "policy_steps": 1500,
+    "elapsed_sim_s": 30.0
+  },
+  "simulation_only": true,
+  "deploy": "simulation only: needs ground-truth cube pose"
+}

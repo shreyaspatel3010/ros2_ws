@@ -1,0 +1,21 @@
+{
+  "name": "reach",
+  "skill": "reach",
+  "promoted_utc": "20261105T223020Z",
+  "run_id": "auto_d4830de8f0",
+  "checkpoint": "/home/shreyas/ros2_ws/logs/rsl_rl/hruh_auto_d4830de8f0_reach/2026-11-05_23-09-55_round_1/model_3996.pt",
+  "checkpoint_sha256": "a47a52fc40cb90cf7a1dc0e2d5747b65496210af3849967a1c7c7977c7d6b7e3",
+  "policy_sha256": "9b874c8cf69db913d9ac093ead6a8826928148ebf0bb82c8f918917c09122200",
+  "urdf_sha256": "df1645adb506f7198907068cb3006105d730886a483521ff32d77c048d9ea9a6",
+  "isaac_benchmark": "PASS",
+  "score": 0.992188,
+  "gazebo_transfer": "pass",
+  "gazebo_summary": {
+    "completed": true,
+    "falls": 0,
+    "policy_steps": 1500,
+    "elapsed_sim_s": 30.0
+  },
+  "simulation_only": true,
+  "deploy": "ros2 launch hruh_bringup isaac.launch.py reach:=true  (goal on /hruh/hand_target)"
+}

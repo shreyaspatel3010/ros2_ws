@@ -1,0 +1,271 @@
+{
+  "simulation_only": true,
+  "joint_names": [
+    "left_hip_yaw_joint",
+    "left_hip_roll_joint",
+    "left_hip_pitch_joint",
+    "left_knee_joint",
+    "left_ankle_pitch_joint",
+    "left_ankle_roll_joint",
+    "left_toe_joint",
+    "right_hip_yaw_joint",
+    "right_hip_roll_joint",
+    "right_hip_pitch_joint",
+    "right_knee_joint",
+    "right_ankle_pitch_joint",
+    "right_ankle_roll_joint",
+    "right_toe_joint"
+  ],
+  "physics_dt": 0.005,
+  "control_dt": 0.02,
+  "action_scale": 0.5,
+  "raw_action_clip": 2.0,
+  "target_limits": {
+    "left_hip_yaw_joint": [
+      -0.7,
+      0.75
+    ],
+    "left_hip_roll_joint": [
+      -0.42,
+      0.54
+    ],
+    "left_hip_pitch_joint": [
+      -1.55,
+      0.5
+    ],
+    "left_knee_joint": [
+      0.0,
+      2.44
+    ],
+    "left_ankle_pitch_joint": [
+      -0.52,
+      0.87
+    ],
+    "left_ankle_roll_joint": [
+      -0.61,
+      0.35
+    ],
+    "left_toe_joint": [
+      -1.05,
+      0.35
+    ],
+    "right_hip_yaw_joint": [
+      -0.75,
+      0.7
+    ],
+    "right_hip_roll_joint": [
+      -0.54,
+      0.42
+    ],
+    "right_hip_pitch_joint": [
+      -1.55,
+      0.5
+    ],
+    "right_knee_joint": [
+      0.0,
+      2.44
+    ],
+    "right_ankle_pitch_joint": [
+      -0.52,
+      0.87
+    ],
+    "right_ankle_roll_joint": [
+      -0.35,
+      0.61
+    ],
+    "right_toe_joint": [
+      -1.05,
+      0.35
+    ]
+  },
+  "standing_pose": {
+    ".*_hip_pitch_joint": -0.21,
+    ".*_knee_joint": 0.36,
+    ".*_ankle_pitch_joint": -0.15,
+    "left_shoulder_to_bisecp": -0.1,
+    "right_shoulder_to_bisecp": 0.1,
+    ".*_elbow_inword_to_midle": 0.3
+  },
+  "actuators": {
+    "legs": {
+      "class_type": "isaaclab.actuators.actuator_pd:ImplicitActuator",
+      "joint_names_expr": [
+        ".*_hip_yaw_joint",
+        ".*_hip_roll_joint",
+        ".*_hip_pitch_joint",
+        ".*_knee_joint"
+      ],
+      "actuator_effort_limit": null,
+      "actuator_velocity_limit": null,
+      "joint_effort_limit": null,
+      "joint_velocity_limit": null,
+      "effort_limit_sim": {
+        ".*_hip_yaw_joint": 150.0,
+        ".*_hip_roll_joint": 200.0,
+        ".*_hip_pitch_joint": 250.0,
+        ".*_knee_joint": 300.0
+      },
+      "velocity_limit_sim": {
+        ".*_hip_.*": 8.0,
+        ".*_knee_joint": 10.0
+      },
+      "stiffness": {
+        ".*_hip_yaw_joint": 150.0,
+        ".*_hip_roll_joint": 200.0,
+        ".*_hip_pitch_joint": 200.0,
+        ".*_knee_joint": 250.0
+      },
+      "damping": {
+        ".*_hip_yaw_joint": 5.0,
+        ".*_hip_roll_joint": 5.0,
+        ".*_hip_pitch_joint": 5.0,
+        ".*_knee_joint": 6.0
+      },
+      "armature": 0.01,
+      "friction": null,
+      "dynamic_friction": null,
+      "viscous_friction": null,
+      "effort_limit": null,
+      "velocity_limit": null
+    },
+    "feet": {
+      "class_type": "isaaclab.actuators.actuator_pd:ImplicitActuator",
+      "joint_names_expr": [
+        ".*_ankle_pitch_joint",
+        ".*_ankle_roll_joint",
+        ".*_toe_joint"
+      ],
+      "actuator_effort_limit": null,
+      "actuator_velocity_limit": null,
+      "joint_effort_limit": null,
+      "joint_velocity_limit": null,
+      "effort_limit_sim": {
+        ".*_ankle_pitch_joint": 150.0,
+        ".*_ankle_roll_joint": 100.0,
+        ".*_toe_joint": 40.0
+      },
+      "velocity_limit_sim": 10.0,
+      "stiffness": {
+        ".*_ankle_.*": 60.0,
+        ".*_toe_joint": 15.0
+      },
+      "damping": {
+        ".*_ankle_.*": 3.0,
+        ".*_toe_joint": 0.5
+      },
+      "armature": 0.01,
+      "friction": null,
+      "dynamic_friction": null,
+      "viscous_friction": null,
+      "effort_limit": null,
+      "velocity_limit": null
+    },
+    "arms": {
+      "class_type": "isaaclab.actuators.actuator_pd:ImplicitActuator",
+      "joint_names_expr": [
+        "chest_to_.*_shoulder",
+        ".*_shoulder_to_bisecp",
+        ".*_bisecp_to_elbow_inword",
+        ".*_elbow_inword_to_midle",
+        ".*_forarm_to_wrist"
+      ],
+      "actuator_effort_limit": null,
+      "actuator_velocity_limit": null,
+      "joint_effort_limit": null,
+      "joint_velocity_limit": null,
+      "effort_limit_sim": 60.0,
+      "velocity_limit_sim": 4.0,
+      "stiffness": 60.0,
+      "damping": 3.0,
+      "armature": 0.01,
+      "friction": null,
+      "dynamic_friction": null,
+      "viscous_friction": null,
+      "effort_limit": null,
+      "velocity_limit": null
+    },
+    "head": {
+      "class_type": "isaaclab.actuators.actuator_pd:ImplicitActuator",
+      "joint_names_expr": [
+        "chest_to_neck",
+        "neck_to_head"
+      ],
+      "actuator_effort_limit": null,
+      "actuator_velocity_limit": null,
+      "joint_effort_limit": null,
+      "joint_velocity_limit": null,
+      "effort_limit_sim": 20.0,
+      "velocity_limit_sim": 4.0,
+      "stiffness": 30.0,
+      "damping": 2.0,
+      "armature": null,
+      "friction": null,
+      "dynamic_friction": null,
+      "viscous_friction": null,
+      "effort_limit": null,
+      "velocity_limit": null
+    },
+    "hands": {
+      "class_type": "isaaclab.actuators.actuator_pd:ImplicitActuator",
+      "joint_names_expr": [
+        ".*_thomb.*",
+        ".*finger.*"
+      ],
+      "actuator_effort_limit": null,
+      "actuator_velocity_limit": null,
+      "joint_effort_limit": null,
+      "joint_velocity_limit": null,
+      "effort_limit_sim": 10.0,
+      "velocity_limit_sim": 6.0,
+      "stiffness": 5.0,
+      "damping": 0.2,
+      "armature": 0.001,
+      "friction": null,
+      "dynamic_friction": null,
+      "viscous_friction": null,
+      "effort_limit": null,
+      "velocity_limit": null
+    }
+  },
+  "observation_history": 5,
+  "history_layout": "term-major, each term oldest to newest",
+  "observation_terms": [
+    "base_ang_vel",
+    "projected_gravity",
+    "velocity_commands",
+    "joint_pos_relative_to_default",
+    "joint_vel",
+    "previous_clipped_action"
+  ],
+  "observation_joints": [
+    "left_hip_yaw_joint",
+    "left_hip_roll_joint",
+    "left_hip_pitch_joint",
+    "left_knee_joint",
+    "left_ankle_pitch_joint",
+    "left_ankle_roll_joint",
+    "left_toe_joint",
+    "right_hip_yaw_joint",
+    "right_hip_roll_joint",
+    "right_hip_pitch_joint",
+    "right_knee_joint",
+    "right_ankle_pitch_joint",
+    "right_ankle_roll_joint",
+    "right_toe_joint",
+    "chest_to_left_shoulder",
+    "left_shoulder_to_bisecp",
+    "left_bisecp_to_elbow_inword",
+    "left_elbow_inword_to_midle",
+    "left_forarm_to_wrist",
+    "chest_to_right_shoulder",
+    "right_shoulder_to_bisecp",
+    "right_bisecp_to_elbow_inword",
+    "right_elbow_inword_to_midle",
+    "right_forarm_to_wrist"
+  ],
+  "observation_size": 355,
+  "normalization_in_export": true,
+  "urdf_sha256": "df1645adb506f7198907068cb3006105d730886a483521ff32d77c048d9ea9a6",
+  "checkpoint": "/home/shreyas/ros2_ws/logs/rsl_rl/hruh_auto_d4830de8f0_motion/2026-11-05_22-20-17_round_1/model_7991.pt",
+  "checkpoint_sha256": "16e73f887f2ccbe041292e0545899cabd443b0884d8e99e66eaf1aaf5cce2259"
+}
