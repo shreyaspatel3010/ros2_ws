@@ -12,14 +12,14 @@ obs_groups:
 clip_actions: 2.0
 check_for_nan: true
 save_interval: 100
-experiment_name: hruh_auto_d4830de8f0_motion
-run_name: round_1
+experiment_name: hruh_auto_95e60c93bc_motion
+run_name: round_2
 logger: tensorboard
 neptune_project: isaaclab
 wandb_project: isaaclab
 resume: false
 load_run: .*
-load_checkpoint: /home/shreyas/ros2_ws/logs/rsl_rl/hruh_auto_aa679e03a6_motion/2026-11-05_20-27-11_round_1/model_6992.pt
+load_checkpoint: /home/shreyas/ros2_ws/logs/rsl_rl/hruh_auto_95e60c93bc_motion/2026-11-06_03-04-19_round_1/model_8990.pt
 class_name: OnPolicyRunner
 actor:
   class_name: hruh_lab.estimator:EstimatorActor
@@ -50,7 +50,7 @@ algorithm:
   schedule: adaptive
   gamma: 0.99
   lam: 0.95
-  entropy_coef: 0.000313
+  entropy_coef: 0.0002
   desired_kl: 0.01
   max_grad_norm: 1.0
   optimizer: adam

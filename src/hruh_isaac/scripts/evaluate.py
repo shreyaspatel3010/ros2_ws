@@ -45,6 +45,15 @@ def scenario_command(name, seconds):
             (0.0, -0.3, -0.6))[int(seconds / 5) % 4]
 
 
+def suite_id(names, args):
+    """Fingerprint of the test suite (scenario set, their commands and the gate): promotion only
+    compares scores of policies evaluated on the same suite."""
+    import inspect
+    text = inspect.getsource(scenario_command) + repr((sorted(names), SETTLE_LIMIT_S, TRANSITION_S,
+                                                        args.min_survival, args.seconds))
+    return hashlib.sha256(text.encode()).hexdigest()[:12]
+
+
 STOP_SCENARIOS = ("stop_reverse", "sudden_stop")
 SETTLE_LIMIT_S = 2.0        # after a stop: below 0.1 m/s and 0.2 rad/s within this time
 TRANSITION_S = 1.0          # stop scenarios: tracking error ignored this long after a command step
@@ -283,7 +292,7 @@ def evaluate(env, policy, args):
                  for r in results)
     return {"checkpoint": str(args.checkpoint) if args.checkpoint else "zero-action baseline",
             "seed": args.seed, "terrain": args.terrain, "sensor_noise": True,
-            "startup_randomization": True, "passed_benchmark": passed,
+            "startup_randomization": True, "passed_benchmark": passed, "suite": suite_id(names, args),
             "gate": (f"Every scenario: {'no falls' if args.min_survival >= 1.0 else f'>={args.min_survival:.0%} survival'}"
                      ", vx/vy MAE <=0.15 m/s, yaw MAE <=0.25 rad/s"
                      f", standing still within {SETTLE_LIMIT_S:.0f} s of every stop command"),

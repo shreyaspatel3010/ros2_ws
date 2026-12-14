@@ -1,20 +1,21 @@
 {
   "name": "locomotion",
   "skill": "locomotion",
-  "promoted_utc": "20261105T221440Z",
-  "run_id": "auto_d4830de8f0",
-  "checkpoint": "/home/shreyas/ros2_ws/logs/rsl_rl/hruh_auto_d4830de8f0_motion/2026-11-05_22-20-17_round_1/model_7991.pt",
-  "checkpoint_sha256": "16e73f887f2ccbe041292e0545899cabd443b0884d8e99e66eaf1aaf5cce2259",
-  "policy_sha256": "5321ed8e5acdfe94c1fdc109eec8922089015fc5614fe94a3fd32fcf50168f04",
+  "promoted_utc": "20261106T045107Z",
+  "run_id": "auto_95e60c93bc",
+  "checkpoint": "/home/shreyas/ros2_ws/logs/rsl_rl/hruh_auto_95e60c93bc_motion/2026-11-06_04-13-51_round_2/model_9989.pt",
+  "checkpoint_sha256": "45a04595a1f849bc39407d1c7b286a5325592e816dff3a8b7becf028ce2b6828",
+  "policy_sha256": "955005e8b33096fea6fa2cd99372543c45d59da01039479931f526569e84c794",
   "urdf_sha256": "df1645adb506f7198907068cb3006105d730886a483521ff32d77c048d9ea9a6",
   "isaac_benchmark": "PASS",
-  "score": 9.901258,
+  "score": 9.896672,
   "gazebo_transfer": "pass",
+  "suite": null,
   "gazebo_summary": {
     "completed": true,
     "falls": 0,
-    "policy_steps": 1500,
-    "elapsed_sim_s": 30.0
+    "policy_steps": 1850,
+    "elapsed_sim_s": 37.001
   },
   "simulation_only": true,
   "deploy": "ros2 launch hruh_bringup isaac.launch.py controller:=policy  |  ros2 launch hruh_bringup policy_gazebo.launch.py joystick:=true"

@@ -108,6 +108,23 @@ class PromoteTest(unittest.TestCase):
         self.assertTrue(self.run_promote(self.bundle("b"), self.evaluation("b"), gazebo=gazebo,
                                          require_gazebo=True)[0])
 
+    def test_harder_suite_is_not_ranked_against_easier_one(self):
+        # 2026-11-06: a 1.2 m/s policy that passed the new 'faster' test lost to a 0.8 m/s one
+        def walking(name, error, scenarios, suite):
+            path = self.tmp / f"{name}.json"
+            path.write_text(json.dumps({"passed_benchmark": True, "suite": suite, "results": [
+                {"scenario": s, "survival_fraction": 1.0, "velocity_mae_while_alive_vx_vy_wz": [error] * 3}
+                for s in scenarios]}))
+            return path
+        old = ["forward", "fast"]
+        self.assertTrue(self.run_promote(self.bundle("a", b"A", "locomotion"), walking("a", 0.04, old, None))[0])
+        ok, message = self.run_promote(self.bundle("b", b"B", "locomotion"), walking("b", 0.05, old, None))
+        self.assertFalse(ok)                                     # same suite, worse: kept
+        self.assertIn("kept", message)
+        ok, _ = self.run_promote(self.bundle("c", b"C", "locomotion"), walking("c", 0.05, old + ["faster"], "s2"))
+        self.assertTrue(ok)                                      # new suite: not comparable, promoted
+        self.assertEqual((self.dest / "locomotion/policy.pt").read_bytes(), b"C")
+
     def test_locomotion_score_prefers_survival(self):
         rows = lambda s, e: {"results": [{"survival_fraction": s, "velocity_mae_while_alive_vx_vy_wz": [e, e, e]}]}
         self.assertGreater(promote.score("locomotion", rows(1.0, 0.1)), promote.score("locomotion", rows(0.9, 0.0)))

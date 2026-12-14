@@ -8,8 +8,9 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[3]
-# --scripted: every movement, each followed by a sudden stop (seconds, name, vx, vy, wz); 30 s
+# --scripted: every movement, each followed by a sudden stop (seconds, name, vx, vy, wz); 37 s
 MOVEMENTS = [(3, "stand", 0, 0, 0), (4, "forward 0.4 m/s", 0.4, 0, 0), (3, "sudden stop", 0, 0, 0),
+             (4, "forward 1.0 m/s", 1.0, 0, 0), (3, "sudden stop", 0, 0, 0),
              (4, "side-step 0.3 m/s", 0, 0.3, 0), (3, "sudden stop", 0, 0, 0),
              (4, "turn 0.8 rad/s", 0, 0, 0.8), (3, "sudden stop", 0, 0, 0),
              (3, "backward 0.3 m/s", -0.3, 0, 0), (3, "sudden stop", 0, 0, 0)]

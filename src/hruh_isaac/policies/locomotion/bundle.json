@@ -2,8 +2,8 @@
   "schema_version": 1,
   "skill": "locomotion",
   "simulation_only": true,
-  "policy_sha256": "5321ed8e5acdfe94c1fdc109eec8922089015fc5614fe94a3fd32fcf50168f04",
-  "checkpoint": "/home/shreyas/ros2_ws/logs/rsl_rl/hruh_auto_d4830de8f0_motion/2026-11-05_22-20-17_round_1/model_7991.pt",
+  "policy_sha256": "955005e8b33096fea6fa2cd99372543c45d59da01039479931f526569e84c794",
+  "checkpoint": "/home/shreyas/ros2_ws/logs/rsl_rl/hruh_auto_95e60c93bc_motion/2026-11-06_04-13-51_round_2/model_9989.pt",
   "control_dt": 0.02,
   "physics_dt": 0.005,
   "observation_terms": [

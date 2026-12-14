@@ -54,7 +54,7 @@ Environment overrides:
   ITERATIONS=1000 EVAL_ENVS=32 RETRIES=2
   NUM_ENVS=<n>               same count for every skill (default per skill: 4096 / lift 2048;
                              halved automatically if the 8 GB GPU budget is exceeded)
-  GAZEBO=1 GAZEBO_SECONDS=30     walking skills walk every movement with sudden stops in Gazebo
+  GAZEBO=1 GAZEBO_SECONDS=37     walking skills walk every movement with sudden stops in Gazebo
   PROMOTE=1                  0 = never touch the runtime policies
   POLICY_DIR=src/hruh_isaac/policies   where promoted policies go (the launch files read it)
   REQUIRE_GAZEBO=0           1 = locomotion must also finish the Gazebo test without a fall
@@ -94,7 +94,7 @@ ROUNDS="${ROUNDS:-0}" PATIENCE="${PATIENCE:-0}" AUTO_TUNE="${AUTO_TUNE:-1}" REQU
 for key in ITERATIONS EVAL_ENVS GAZEBO_SECONDS; do
   case "$key" in
     ITERATIONS) default=1000;;
-    EVAL_ENVS) default=32;; GAZEBO_SECONDS) default=30;;
+    EVAL_ENVS) default=32;; GAZEBO_SECONDS) default=37;;
   esac
   value="${!key:-$default}"
   [[ "$value" =~ ^[1-9][0-9]*$ ]] || { echo "$key must be a positive integer"; exit 2; }
@@ -450,19 +450,31 @@ gazebo_test() {
   heading "$skill: Gazebo transfer test (${GAZEBO_SECONDS} s, different physics engine)"
   export ROS_DOMAIN_ID="${HRUH_ROS_DOMAIN_ID:-73}" GZ_PARTITION="hruh_${RUN_ID}_$$"
   generated="$ROOT/artifacts/hruh/gazebo/$(basename "$(dirname "$checkpoint")")/report.json"
-  # A failed retry must not reuse a previous run's report.
-  if [[ -f "$generated" ]]; then mv "$generated" "$generated.previous"; fi
-  rm -f "$STATE/$skill/gazebo.json"
-  # --foreground: Ctrl+C reaches ros2 launch. Launched from source: no rebuild required.
-  run_stage gazebo "[$skill gazebo]" "$log" 0 \
-    timeout --foreground --signal=INT --kill-after=30s "$((GAZEBO_SECONDS * 20 + 150))s" \
-    "$LIMIT" ros2 launch "$ROOT/src/hruh_bringup/launch/policy_gazebo.launch.py" \
-    workspace:="$ROOT" bundle:="$bundle" python:="$PY" gui:=false seconds:="$GAZEBO_SECONDS" \
-    scripted:="$( [[ "$skill" == motion || "$skill" == flat || "$skill" == rough ]] && echo true || echo false)" \
-    || say "  Gazebo exited unsuccessfully; see $log"
-  # gz sim's server can outlive its launcher
-  pkill -f "^gz sim .*artifacts/hruh/gazebo/" 2>/dev/null || true
-  stop_if_interrupted
+  local attempt
+  for attempt in 1 2; do
+    # A failed retry must not reuse a previous run's report.
+    if [[ -f "$generated" ]]; then mv "$generated" "$generated.previous"; fi
+    rm -f "$STATE/$skill/gazebo.json"
+    # --foreground: Ctrl+C reaches ros2 launch. Launched from source: no rebuild required.
+    run_stage gazebo "[$skill gazebo]" "$log" 0 \
+      timeout --foreground --signal=INT --kill-after=30s "$((GAZEBO_SECONDS * 20 + 150))s" \
+      "$LIMIT" ros2 launch "$ROOT/src/hruh_bringup/launch/policy_gazebo.launch.py" \
+      workspace:="$ROOT" bundle:="$bundle" python:="$PY" gui:=false seconds:="$GAZEBO_SECONDS" \
+      scripted:="$( [[ "$skill" == motion || "$skill" == flat || "$skill" == rough ]] && echo true || echo false)" \
+      || say "  Gazebo exited unsuccessfully; see $log"
+    # gz sim's server can outlive its launcher
+    pkill -f "^gz sim .*artifacts/hruh/gazebo/" 2>/dev/null || true
+    stop_if_interrupted
+    # The policy never ran (e.g. 2026-11-06: controller spawner race, "Failed to configure
+    # controller"): a test-harness failure, not a policy result - retry once. A fall is not retried.
+    if [[ "$attempt" == 1 ]] && ! /usr/bin/python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("policy_steps", 0) > 0 else 1)' \
+         "$generated" 2>/dev/null; then
+      say "  Gazebo never started the policy (controller startup); retrying once"
+      cp "$log" "$log.attempt1" 2>/dev/null || true
+      continue
+    fi
+    break
+  done
   if [[ -f "$generated" ]]; then
     cp "$generated" "$STATE/$skill/gazebo.json"
   else

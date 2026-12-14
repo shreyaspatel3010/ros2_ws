@@ -108,8 +108,8 @@ older than 0.35 s request zero velocity while the balance policy continues.
 After a fall, the simulation resets and motion stays latched until a fresh neutral
 command arrives. This reset is not a learned get-up behavior.
 
-Full stick requests the trained range: 0.8 m/s forward, 0.4 m/s backward and sideways,
-1.0 rad/s turning. The ZMP walker clamps the same commands to its own limit (0.2 m/s in
+Full stick requests the trained range: 1.2 m/s forward, 0.6 m/s backward, 0.5 m/s sideways,
+1.5 rad/s turning. The ZMP walker clamps the same commands to its own limit (0.2 m/s in
 Gazebo and Isaac). Arm/MoveIt buttons are not connected to the locomotion policy. Do not
 run the old walker or a separate Isaac ROS bridge as a second actuator source.
 
@@ -166,11 +166,14 @@ swinging hip-roll motor. Self-collision is simulated, so these contacts tripped 
 They caused every fall of the redesigned robot in rounds 1–3. A real arm planner (MoveIt
 with the SRDF collision matrix) would not command those poses either.
 
-**Speeds.** Training covers −0.4…0.8 m/s forward/backward, ±0.4 m/s sideways and
-±1.0 rad/s turning. Forward walking is practised at 0.2–0.8 m/s, so the robot is never
-limited below 0.4 m/s.
+**Speeds.** Training covers −0.6…1.2 m/s forward/backward, ±0.5 m/s sideways and
+±1.5 rad/s turning (raised from 0.8 / 0.4 / 1.0 on 2026-11-06). Forward walking is practised at
+0.2–1.2 m/s, so the robot is never limited below 0.4 m/s. Evaluation walks at 0.4, 0.6 and
+1.0 m/s (`forward`, `fast`, `faster`). The `sudden_stop` scenario stops from 1.0 m/s forward,
+0.5 m/s sideways, 1.5 rad/s turning and 0.6 m/s backward. The Gazebo test (37 s) adds a
+1.0 m/s segment with a sudden stop.
 
-**Evaluation** runs the nine standard scenarios with swinging arms, plus
+**Evaluation** runs the ten standard scenarios with swinging arms, plus
 `stand_arms`, `forward_arms`, `sidestep_arms` and `turn_arms` with arms moving to
 random poses. The same pass gate applies to every scenario.
 
@@ -292,6 +295,12 @@ human-motion policy. No code here supplies general human-level task competence.
   (66 rad/s on the first step, NaN by step 8) and crashed lift training. The hand actuators
   now have `armature=0.001`, the reflected rotor inertia of geared finger servos. Stress test:
   1024 robots × 4000 random steps, no NaN.
+- **Promotion compares like with like.** A policy is ranked against the promoted one only when
+  both ran the same test suite: the same scenarios, and the same `suite` fingerprint of the
+  scenario commands and gate. A 1.2 m/s policy that passed the new `faster` test had lost to a
+  0.8 m/s policy that never ran it.
+- **Gazebo startup retry.** If the policy never runs in Gazebo (a controller spawner race), the
+  transfer test is retried once. A fall is never retried.
 - **Gravity compensation on arm joints only.** Hand joints get no feed-forward: their
   g(q) is at most 0.1 N·m.
 

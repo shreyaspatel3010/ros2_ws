@@ -96,8 +96,15 @@ def promote(bundle, evaluation_path, gazebo=None, require_gazebo=False, run_id=N
         if old.get("policy_sha256") == contract["policy_sha256"]:
             return False, f"{name}: this policy is already promoted"
         same_robot = old.get("urdf_sha256") == contract["urdf_sha256"]
+        # scores only compare on the same test suite: a policy that passed new or harder scenarios
+        # (2026-11-06: 1.0 m/s walking, stops from full speed) must not lose to one that never ran them
+        old_eval = dest / "evaluation.json"
+        old_names = sorted(r["scenario"] for r in json.loads(old_eval.read_text()).get("results", [])) \
+            if old_eval.is_file() else None
+        new_names = sorted(r["scenario"] for r in evaluation.get("results", []))
+        same_suite = old_names == new_names and old.get("suite") == evaluation.get("suite")
         old_rank = (old.get("gazebo_transfer") == "pass", old.get("score", -1e9))
-        if same_robot and old_rank > (status == "pass", new_score):
+        if same_robot and same_suite and old_rank > (status == "pass", new_score):
             return False, (f"{name}: kept the promoted policy (score {old.get('score')}, Gazebo "
                            f"{old.get('gazebo_transfer')}) over this one (score {new_score}, Gazebo {status})")
 
@@ -119,7 +126,7 @@ def promote(bundle, evaluation_path, gazebo=None, require_gazebo=False, run_id=N
         "checkpoint": str(checkpoint),
         "checkpoint_sha256": sha256(checkpoint) if checkpoint.is_file() else None,
         "policy_sha256": contract["policy_sha256"], "urdf_sha256": contract["urdf_sha256"],
-        "isaac_benchmark": "PASS", "score": new_score, "gazebo_transfer": status,
+        "isaac_benchmark": "PASS", "score": new_score, "gazebo_transfer": status, "suite": evaluation.get("suite"),
         "gazebo_summary": None if gazebo_report is None else {
             k: gazebo_report.get(k) for k in ("completed", "falls", "policy_steps", "elapsed_sim_s")},
         "simulation_only": True,
